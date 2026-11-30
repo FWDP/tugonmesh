@@ -9,6 +9,9 @@ import {
   Flag,
   Layers,
   Crosshair,
+  Plus,
+  Minus,
+  LocateFixed,
 } from 'lucide-react';
 import type { Map as MapInstance } from 'maplibre-gl';
 import { layers, type Asset, type Layer } from '@/lib/fixtures';
@@ -48,9 +51,13 @@ const shoreline = [...lake, lake[0]].map(([x, y]) => project(x, y));
 export function OpsMap({
   points,
   compact = false,
+  onOpen,
+  onSelect,
 }: {
   points: Asset[];
   compact?: boolean;
+  onOpen?: (id: string) => void;
+  onSelect?: (id: string) => void;
 }) {
   const [enabled, setEnabled] = useState<Layer[]>([...layers]);
   const [mode, setMode] = useState<'schematic' | 'loading' | 'engine'>(
@@ -61,6 +68,8 @@ export function OpsMap({
     Record<string, { x: number; y: number }>
   >({});
   const [failed, setFailed] = useState(false);
+  const engine = useRef<MapInstance | null>(null);
+  const [scale, setScale] = useState(1);
   const container = useRef<HTMLDivElement>(null);
   const mapRequested = mode !== 'schematic';
   useEffect(() => {
@@ -139,6 +148,7 @@ export function OpsMap({
             ],
           },
         });
+        engine.current = map;
         const update = () => {
           if (!active || !map) return;
           const bounds = map.getContainer().getBoundingClientRect();
@@ -176,6 +186,7 @@ export function OpsMap({
       active = false;
       window.clearTimeout(timeout);
       map?.remove();
+      engine.current = null;
     };
     // The engine stays mounted when loading transitions to ready.
   }, [mapRequested, points]);
@@ -199,6 +210,10 @@ export function OpsMap({
                 )
               }
             >
+              {(() => {
+                const Icon = icons[layer];
+                return <Icon size={12} />;
+              })()}{' '}
               {layer}
             </button>
           ))}
@@ -214,6 +229,47 @@ export function OpsMap({
         </button>
       </div>
       <div className="map-stage">
+        <div className="map-view-tools" aria-label="Map view controls">
+          <button
+            className="icon-button"
+            aria-label="Zoom in"
+            disabled={mode !== 'engine' && scale === 1.6}
+            onClick={() =>
+              mode === 'engine'
+                ? engine.current?.zoomIn({ duration: 0 })
+                : setScale(1.6)
+            }
+          >
+            <Plus size={17} />
+          </button>
+          <button
+            className="icon-button"
+            aria-label="Zoom out"
+            disabled={mode !== 'engine' && scale === 1}
+            onClick={() =>
+              mode === 'engine'
+                ? engine.current?.zoomOut({ duration: 0 })
+                : setScale(1)
+            }
+          >
+            <Minus size={17} />
+          </button>
+          <button
+            className="icon-button"
+            aria-label="Fit map to area"
+            onClick={() => {
+              setScale(1);
+              setSelected('');
+              if (mode === 'engine')
+                engine.current?.fitBounds([project(0, 100), project(100, 0)], {
+                  padding: 16,
+                  duration: 0,
+                });
+            }}
+          >
+            <LocateFixed size={17} />
+          </button>
+        </div>
         <div
           className={'map-engine ' + (mode === 'engine' ? 'shown' : '')}
           ref={container}
@@ -223,6 +279,7 @@ export function OpsMap({
             viewBox="0 0 1000 420"
             preserveAspectRatio="none"
             className="schematic"
+            style={{ transform: `scale(${scale})`, transformOrigin: '50% 65%' }}
             aria-hidden="true"
           >
             <defs>
@@ -296,7 +353,13 @@ export function OpsMap({
           .filter((p) => enabled.includes(p.layer))
           .map((point) => {
             const Icon = icons[point.layer];
-            const position = mode === 'engine' ? positions[point.id] : point;
+            const position =
+              mode === 'engine'
+                ? positions[point.id]
+                : {
+                    x: 50 + (point.x - 50) * scale,
+                    y: 65 + (point.y - 65) * scale,
+                  };
             return position &&
               position.x >= 0 &&
               position.x <= 100 &&
@@ -306,7 +369,10 @@ export function OpsMap({
                 key={point.id}
                 className={'map-marker ' + point.layer.toLowerCase()}
                 style={{ left: position.x + '%', top: position.y + '%' }}
-                onClick={() => setSelected(point.id)}
+                onClick={() => {
+                  setSelected(point.id);
+                  onSelect?.(point.id);
+                }}
                 title={point.name}
                 aria-label={point.name}
               >
@@ -324,6 +390,14 @@ export function OpsMap({
               {current.place} · {current.layer}
             </small>
             <Badge>{current.status}</Badge>
+            {current.layer === 'Incidents' && onOpen && (
+              <button
+                className="text-button map-record"
+                onClick={() => onOpen(current.id)}
+              >
+                Open incident
+              </button>
+            )}
           </div>
         )}
         <div className="map-note">

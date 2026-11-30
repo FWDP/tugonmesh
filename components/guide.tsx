@@ -144,8 +144,17 @@ export function Guide({
     event?.state === 'Dismissed' ||
     (incident?.status === 'Resolved' && !mission);
   return (
-    <Dialog title="Experience a coordinated flood response" onClose={onClose}>
-      <div className="guide-content">
+    <Dialog
+      variant="docked"
+      title="Experience a coordinated flood response"
+      onClose={onClose}
+    >
+      <div
+        className="guide-content"
+        data-guide-stage={
+          current < 3 ? 'alerts' : current < 6 ? 'aerial' : 'incidents'
+        }
+      >
         <div className="guide-meta">
           <Badge tone="teal">
             <Play size={12} /> Guided scenario

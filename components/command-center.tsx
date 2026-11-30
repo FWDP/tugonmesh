@@ -32,7 +32,7 @@ import { scopes, visible, type Scope } from '@/lib/fixtures';
 import { simulation } from '@/lib/simulation';
 import { Brand, Prototype } from './brand';
 import { useDemo } from './state';
-import { Badge, Dialog, Timeline, Empty } from './ui';
+import { Dialog, Timeline, Empty } from './ui';
 import { IncidentDetail, IncidentModule } from './incidents';
 import {
   Aero,
@@ -44,8 +44,8 @@ import {
   NetworkModule,
   Overview,
   Responders,
-  Weather,
 } from './modules';
+import { Weather } from './environmental-intelligence';
 import { Guide } from './guide';
 
 const modules = [
@@ -53,82 +53,61 @@ const modules = [
     id: 'overview',
     title: 'Overview',
     icon: LayoutGrid,
-    description:
-      'Shared situational awareness across the Laguna demonstration area.',
   },
   {
     id: 'live',
     title: 'Live Operations',
     icon: Map,
-    description:
-      'Explore illustrative asset locations and open incidents on the operations map.',
   },
   {
     id: 'cctv',
     title: 'CCTV & Edge AI',
     icon: Camera,
-    description:
-      'Review synthetic camera feeds and verify environmental alerts.',
   },
   {
     id: 'aero',
     title: 'Aerial Intelligence',
     icon: Navigation,
-    description: 'Request, approve, and review simulated aerial assessments.',
   },
   {
     id: 'weather',
-    title: 'IoT & Weather',
+    title: 'Environmental Intelligence',
     icon: CloudRain,
-    description:
-      'Track seeded environmental readings and simulate threshold crossings.',
   },
   {
     id: 'incidents',
-    title: 'Incident Management',
+    title: 'Incidents',
     icon: Siren,
-    description:
-      'Coordinate verification, assignment, escalation, and resolution.',
   },
   {
     id: 'responders',
     title: 'Responders',
     icon: Shield,
-    description:
-      'Acknowledge assignments, update field activity, and record outcomes.',
   },
   {
     id: 'citizen',
     title: 'Citizen Portal',
     icon: Users,
-    description:
-      'Read verified public advisories or submit a simulated report.',
   },
   {
     id: 'network',
     title: 'LGU Network',
     icon: Network,
-    description:
-      'Review illustrative organizational scopes and shared incident summaries.',
   },
   {
     id: 'analytics',
     title: 'Analytics & Reports',
     icon: ChartNoAxesCombined,
-    description:
-      'Explore counts and session metrics from simulated operational records.',
   },
   {
     id: 'integrations',
     title: 'Integrations',
     icon: Plug,
-    description: 'Explore the proposed interoperability catalog.',
   },
   {
     id: 'help',
     title: 'Help & Tutorial',
     icon: CircleHelp,
-    description: 'Learn the workflow and manage the demo state.',
   },
 ];
 const roles = ['Command operator', 'Field responder', 'Citizen observer'];
@@ -218,10 +197,10 @@ export function CommandCenter() {
   const reset = () => setOverlay('reset');
   const find = search.trim().toLowerCase();
   const menuGroups = [
-    ['Command center', modules.slice(0, 2)],
+    ['Operations', [modules[0], modules[1], modules[5], modules[6]]],
     ['Intelligence', modules.slice(2, 5)],
-    ['Response', modules.slice(5, 9)],
-    ['Workspace', modules.slice(9)],
+    ['Coordination', [modules[8], modules[7]]],
+    ['Management', modules.slice(9)],
   ] as const;
   return (
     <div className={'command-shell ' + (collapsed ? 'collapsed' : '')}>
@@ -305,6 +284,7 @@ export function CommandCenter() {
           <button
             className="icon-button mobile-menu"
             aria-label="Open navigation"
+            aria-expanded={mobile}
             onClick={() => setMobile(true)}
           >
             <Menu size={21} />
@@ -316,6 +296,7 @@ export function CommandCenter() {
             <strong>{selected.title}</strong>
           </div>
           <div className="spacer" />
+          <Prototype />
           <button
             className="top-search"
             aria-label="Search workspace"
@@ -343,16 +324,14 @@ export function CommandCenter() {
             <CircleHelp size={18} />
           </button>
         </header>
-        <main className="command-content">
+        <main className={'command-content workspace-' + selected.id}>
           <div className="command-heading">
             <div>
-              <Prototype />
               <h1>
                 {selected.id === 'overview'
                   ? 'Command Center Overview'
                   : selected.title}
               </h1>
-              <p>{selected.description}</p>
             </div>
             <div className="command-actions">
               <button className="button ghost small" onClick={reset}>
@@ -400,9 +379,6 @@ export function CommandCenter() {
                 </select>
               </label>
             </div>
-            <Badge tone="teal">
-              <i className="status-dot" /> Simulation active
-            </Badge>
           </div>
           {selected.id === 'overview' && (
             <Overview
@@ -411,10 +387,15 @@ export function CommandCenter() {
               events={events}
               onNav={navigate}
               onGuide={guide}
+              onOpen={(target) => navigate('overview', { incident: target })}
             />
           )}
           {selected.id === 'live' && (
-            <LiveOps inventory={inventory} incidents={incidents} />
+            <LiveOps
+              inventory={inventory}
+              incidents={incidents}
+              onOpen={(target) => navigate('live', { incident: target })}
+            />
           )}
           {selected.id === 'cctv' && (
             <Cameras
@@ -433,13 +414,7 @@ export function CommandCenter() {
             />
           )}
           {selected.id === 'weather' && (
-            <Weather
-              inventory={inventory}
-              onQueue={() => {
-                setScope('Municipal • Bay');
-                navigate('cctv');
-              }}
-            />
+            <Weather inventory={inventory} onQueue={() => navigate('cctv')} />
           )}
           {selected.id === 'incidents' && (
             <IncidentModule items={incidents} onOpen={openIncident} />

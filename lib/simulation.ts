@@ -1,6 +1,16 @@
 import {
+  exceedsThreshold,
+  hasPendingThreshold,
+  metrics,
+  simulatedEnvironment,
+  thresholdFor,
+  validThreshold,
+  type EnvironmentalMetric,
+} from './environment';
+import {
   assets,
   initial,
+  time,
   type Category,
   type DemoData,
   type Incident,
@@ -14,7 +24,8 @@ export type Action =
   | { type: 'reset' }
   | { type: 'review'; id: string; state: 'Verified' | 'Dismissed' }
   | { type: 'convert'; id: string; severity: Severity }
-  | { type: 'threshold' }
+  | { type: 'configure-threshold'; metric: EnvironmentalMetric; limit: number }
+  | { type: 'threshold'; stationId: string; metric: EnvironmentalMetric }
   | {
       type: 'report';
       id: string;
@@ -71,6 +82,16 @@ export const simulation: SimulationProvider = {
       case 'convert': {
         const event = state.events.find((e) => e.id === action.id);
         if (!event || event.state !== 'Verified') return state;
+        const evidence = event.thresholdEvidence;
+        const logs = [log('Incident created from a human-verified alert')];
+        if (evidence) {
+          const { label, unit } = metrics[evidence.metric];
+          logs.push(
+            log(
+              `Simulated observation at ${time(evidence.observedAt)} PHT. ${label} ${evidence.value} ${unit}, demo limit ${evidence.limit} ${unit}.`,
+            ),
+          );
+        }
         const incident: Incident = {
           id: incidentId(event.id),
           title: event.title,
@@ -80,7 +101,7 @@ export const simulation: SimulationProvider = {
           created: at,
           status: 'Verified',
           severity: action.severity,
-          logs: [log('Incident created from a human-verified alert')],
+          logs,
         };
         return update(
           {
@@ -92,26 +113,66 @@ export const simulation: SimulationProvider = {
           incident.id + ' created',
         );
       }
+      case 'configure-threshold': {
+        const { metric, limit } = action;
+        if (!validThreshold(metric, limit)) return state;
+        return {
+          ...state,
+          thresholds: { ...state.thresholds, [metric]: limit },
+        };
+      }
       case 'threshold': {
+        const { stationId, metric } = action;
+        const station = simulatedEnvironment
+          .stations()
+          .find((asset) => asset.id === stationId);
+        const sample = simulatedEnvironment.history(stationId).at(-1);
+        const limit = thresholdFor(metric, state.thresholds);
+        if (!station || station.status === 'Offline' || !sample) return state;
+        const value = sample.values[metric];
+        const evidence = {
+          metric,
+          value,
+          limit,
+          observedAt: sample.observedAt,
+        };
+        if (
+          !exceedsThreshold(metric, value, limit) ||
+          hasPendingThreshold(state.events, station, evidence)
+        )
+          return state;
         const id =
           'EV-S' +
-          (state.events.filter((e) => e.id.startsWith('EV-S')).length + 1);
+          (state.events.filter((event) => event.id.startsWith('EV-S')).length +
+            1);
+        const title =
+          metrics[metric].label +
+          (metrics[metric].direction === 'above'
+            ? ' threshold exceeded'
+            : ' below threshold');
         return update(
           {
             events: [
               {
                 id,
-                title: 'Water level threshold exceeded',
-                category: 'Rising water level',
-                place: 'Bay',
-                source: 'Bay Rain Gauge',
+                title,
+                category:
+                  metric === 'water'
+                    ? 'Rising water level'
+                    : 'Environmental threshold',
+                place: station.place,
+                source: station.name,
                 timestamp: at,
+                thresholdEvidence: evidence,
                 state: 'Pending',
               },
               ...state.events,
             ],
           },
-          'Environmental threshold alert queued',
+          'Environmental threshold alert queued: ' +
+            title +
+            ' · ' +
+            station.name,
         );
       }
       case 'report': {

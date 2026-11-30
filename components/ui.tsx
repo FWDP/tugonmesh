@@ -54,7 +54,9 @@ export function Dialog({
   title,
   onClose,
   children,
+  variant = 'modal',
 }: {
+  variant?: 'modal' | 'drawer' | 'docked';
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -62,14 +64,18 @@ export function Dialog({
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;
-    node?.showModal();
+    if (variant === 'docked') node?.show();
+    else node?.showModal();
     return () => node?.close();
-  }, []);
+  }, [variant]);
   return (
     <dialog
       ref={dialog}
       onCancel={onClose}
-      className="dialog"
+      className={'dialog dialog-' + variant}
+      onKeyDown={(event) => {
+        if (variant === 'docked' && event.key === 'Escape') onClose();
+      }}
       aria-label={title}
     >
       <div className="panel-head">

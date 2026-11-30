@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DemoProvider } from '@/components/state';
 import './globals.css';
+import './operations.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 export const metadata: Metadata = {

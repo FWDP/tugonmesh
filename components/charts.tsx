@@ -9,6 +9,7 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -75,17 +76,25 @@ export function Areas<T extends object>({
   data,
   keys,
   label = 'time',
+  fitDomain = false,
+  threshold,
+  seriesLabel,
+  unit,
 }: {
   data: T[];
   keys: string[];
   label?: string;
+  fitDomain?: boolean;
+  threshold?: number;
+  seriesLabel?: string;
+  unit?: string;
 }) {
   return (
     <div className="chart">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <AreaChart
           data={data}
-          margin={{ left: -19, right: 13, top: 12, bottom: 8 }}
+          margin={{ left: -10, right: 16, top: 10, bottom: 8 }}
         >
           <CartesianGrid vertical={false} stroke="#25394b" />
           <XAxis
@@ -95,15 +104,27 @@ export function Areas<T extends object>({
             axisLine={false}
           />
           <YAxis
+            domain={fitDomain ? ['dataMin', 'dataMax'] : undefined}
             tick={{ fill: '#a1b4c3', fontSize: 11 }}
             tickLine={false}
             axisLine={false}
           />
           <Tooltip contentStyle={tooltip} itemStyle={{ color: '#f5f8fa' }} />
+          {threshold !== undefined && (
+            <ReferenceLine
+              y={threshold}
+              stroke="#f4b65b"
+              strokeDasharray="5 4"
+              ifOverflow="extendDomain"
+            />
+          )}
           {keys.map((key, index) => (
             <Area
               key={key}
               dataKey={key}
+              name={seriesLabel ?? key}
+              unit={unit ? ' ' + unit : undefined}
+              isAnimationActive={false}
               type="monotone"
               stroke={colors[index]}
               fill={colors[index]}

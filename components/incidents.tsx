@@ -145,8 +145,16 @@ export function IncidentModule({
 }) {
   const [severity, setSeverity] = useState('All severities');
   const [view, setView] = useState('List');
+  const [status, setStatus] = useState('All statuses');
+  const [search, setSearch] = useState('');
   const filtered = items.filter(
-    (i) => severity === 'All severities' || i.severity === severity,
+    (i) =>
+      (severity === 'All severities' || i.severity === severity) &&
+      (status === 'All statuses' || i.status === status) &&
+      [i.title, i.id, i.place, i.assigned]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
   );
   return (
     <Panel
@@ -161,6 +169,27 @@ export function IncidentModule({
       }
     >
       <div className="toolbar">
+        <label>
+          Search incidents{' '}
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Name, ID, or location"
+          />
+        </label>
+        <label>
+          Status{' '}
+          <select
+            aria-label="Status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+          >
+            {['All statuses', ...statuses].map((status) => (
+              <option key={status}>{status}</option>
+            ))}
+          </select>
+        </label>
         <label>
           Severity{' '}
           <select
@@ -240,7 +269,7 @@ export function IncidentDetail({
     >,
   ) => dispatch({ type: 'incident', id: i.id, text, change });
   return (
-    <Dialog title={i.title} onClose={onClose}>
+    <Dialog variant="drawer" title={i.title} onClose={onClose}>
       <div className="detail-content">
         <div className="detail-meta">
           <Badge>{i.id}</Badge>

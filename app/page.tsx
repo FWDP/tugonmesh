@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -28,7 +29,7 @@ const capabilities = [
   {
     icon: CloudRain,
     title: 'IoT & environmental sensing',
-    text: 'Combine rainfall, water level, and weather signals to surface changing conditions.',
+    text: 'Compare rainfall, soil moisture, water level, and weather observations to identify conditions worth verifying.',
   },
   {
     icon: Network,
@@ -51,9 +52,9 @@ export default function Home() {
                 <em>resilient communities.</em>
               </h1>
               <p>
-                The AI-powered intelligence layer connecting ground, air, and
-                communities. Coordinate public safety and disaster response
-                across the systems you already use.
+                A modular, AI-powered interoperability platform for disaster
+                resilience and public safety. Coordinate ground, air, and
+                community response across the systems you already use.
               </p>
               <div className="hero-actions">
                 <Link className="button primary" href="/demo">
@@ -64,63 +65,22 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <div className="hero-visual" aria-hidden="true">
-              <div className="scan-corner top-left" />
-              <div className="scan-corner bottom-right" />
-              <svg viewBox="0 0 520 360" className="hero-network">
-                <path
-                  d="M92 235 252 165 398 100M252 165l136 127"
-                  fill="none"
-                  stroke="#75ead8"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 6"
+            <figure className="product-preview">
+              <figcaption>
+                <span>TugonMesh / Operations overview</span>
+                <span>Laguna · simulated</span>
+              </figcaption>
+              <Link href="/demo" aria-label="Open the TugonMesh command center">
+                <Image
+                  src="/operations-preview.webp"
+                  alt="TugonMesh operations workspace showing the Laguna map, verification queue and incident worklist"
+                  width={1440}
+                  height={900}
+                  priority
+                  unoptimized
                 />
-                {[
-                  [92, 235],
-                  [398, 100],
-                  [388, 292],
-                ].map(([x, y]) => (
-                  <g key={x}>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r="13"
-                      fill="#0b1929"
-                      stroke="#75ead8"
-                    />
-                    <circle cx={x} cy={y} r="4" fill="#75ead8" />
-                  </g>
-                ))}
-                <circle
-                  cx="252"
-                  cy="165"
-                  r="32"
-                  fill="#36d9ba"
-                  fillOpacity=".16"
-                  stroke="#36d9ba"
-                  strokeOpacity=".4"
-                />
-                <path d="m252 146 17 10v19l-17 10-17-10v-19z" fill="#36d9ba" />
-                <path
-                  d="m252 153 10 6v12l-10 6-10-6v-12zm0 0v24m-10-18 20 12m0-12-20 12"
-                  stroke="#0b1929"
-                  fill="none"
-                />
-              </svg>
-              <span className="visual-label label-air">
-                <Navigation size={13} /> Aerial assessment
-              </span>
-              <span className="visual-label label-edge">
-                <Camera size={13} /> Edge detection
-              </span>
-              <span className="visual-label label-sensor">
-                <RadioTower size={13} /> Sensor network
-              </span>
-              <div className="visual-caption">
-                <span>Laguna, Philippines</span>
-                <span>Illustrative operating area</span>
-              </div>
-            </div>
+              </Link>
+            </figure>
           </div>
         </section>
         <div className="ecosystem-strip">
@@ -144,10 +104,11 @@ export default function Home() {
             <h2>From detection to coordinated response</h2>
             <p>
               TugonMesh brings signals, people, and decisions into a shared
-              workflow that complements existing command centers.
+              workflow that complements existing command centers. Flood
+              monitoring and response for Philippine LGUs is the first use case.
             </p>
           </div>
-          <div className="cap-grid">
+          <div className="platform-rows">
             {capabilities.map(({ icon: Icon, title, text }) => (
               <article className="cap-card" key={title}>
                 <div className="cap-icon">
@@ -170,6 +131,41 @@ export default function Home() {
             <span>
               <Network size={17} /> LGUs, responders and citizens
             </span>
+          </div>
+        </section>
+        <section id="roadmap" className="public-wrap public-section">
+          <div className="section-intro">
+            <p className="eyebrow">Proposed roadmap</p>
+            <h2>From local response to institutional interoperability</h2>
+            <p>
+              The Laguna flood demo shows how agencies could share verified
+              incident summaries while keeping their own systems. Future
+              adoption would depend on each institution’s data access, operating
+              procedures, and agreements.
+            </p>
+          </div>
+          <div className="roadmap-rows">
+            <article className="cap-card">
+              <h3>National and metropolitan coordination</h3>
+              <p>
+                Explore cross-jurisdiction incident visibility for national
+                disaster management agencies and metropolitan authorities.
+              </p>
+            </article>
+            <article className="cap-card">
+              <h3>Emergency and humanitarian response</h3>
+              <p>
+                Explore shared advisories, handoffs, and situational updates for
+                emergency services and humanitarian organizations.
+              </p>
+            </article>
+            <article className="cap-card">
+              <h3>Private infrastructure operations</h3>
+              <p>
+                Explore authorized sharing of infrastructure status and
+                disruptions with operators and public responders.
+              </p>
+            </article>
           </div>
         </section>
         <AboutContent />

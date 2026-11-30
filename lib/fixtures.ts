@@ -1,3 +1,5 @@
+import type { ThresholdEvidence, ThresholdOverrides } from './environment';
+
 export const statuses = [
   'Detected',
   'Awaiting verification',
@@ -18,7 +20,11 @@ export const categories = [
   'Road obstruction',
   'Rising water level',
 ] as const;
-export type Category = (typeof categories)[number];
+export const incidentCategories = [
+  ...categories,
+  'Environmental threshold',
+] as const;
+export type Category = (typeof incidentCategories)[number];
 export const scopes = [
   'Provincial command',
   'Municipal • Bay',
@@ -51,6 +57,7 @@ export interface Event {
   source: string;
   timestamp: string;
   confidence?: number;
+  thresholdEvidence?: ThresholdEvidence;
   state: 'Pending' | 'Verified' | 'Dismissed' | 'Converted';
 }
 export interface Log {
@@ -93,10 +100,12 @@ export interface DemoData {
   incidents: Incident[];
   missions: Mission[];
   activity: Log[];
+  thresholds: ThresholdOverrides;
 }
 export const seedTime = '2026-08-18T00:30:00.000Z';
 export const floodId = 'EV-101';
 export const initial: DemoData = {
+  thresholds: {},
   events: [
     {
       id: floodId,
@@ -262,7 +271,7 @@ export const assets: Asset[] = [
     name: 'Calamba Weather Station',
     layer: 'Sensors',
     place: 'Calamba',
-    status: 'Online',
+    status: 'Degraded',
     x: 30,
     y: 56,
   },
@@ -302,15 +311,6 @@ export const assets: Asset[] = [
     x: 88,
     y: 79,
   },
-];
-export const weather = [
-  { time: '06:00', rainfall: 4, water: 0.7 },
-  { time: '07:00', rainfall: 8, water: 0.9 },
-  { time: '08:00', rainfall: 7, water: 1.1 },
-  { time: '09:00', rainfall: 16, water: 1.3 },
-  { time: '10:00', rainfall: 13, water: 1.5 },
-  { time: '11:00', rainfall: 23, water: 1.8 },
-  { time: '12:00', rainfall: 18, water: 1.9 },
 ];
 export const visible = (place: Place, scope: Scope) =>
   !scope.includes(' • ') || scope.endsWith(' • ' + place);

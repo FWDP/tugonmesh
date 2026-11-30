@@ -199,8 +199,11 @@ test('navigation and the schematic remain functional without external resources 
 });
 
 for (const [name, width, height] of [
+  ['command-center display', 1920, 1080],
   ['desktop', 1440, 900],
-  ['tablet', 820, 1024],
+  ['laptop', 1280, 800],
+  ['landscape tablet', 1024, 768],
+  ['portrait tablet', 820, 1024],
   ['mobile', 390, 844],
 ] as const) {
   test(name + ' layouts fit and navigation works', async ({ page }) => {
@@ -209,7 +212,11 @@ for (const [name, width, height] of [
       '/',
       '/demo',
       '/demo?view=incidents',
+      '/demo?view=live',
+      '/demo?view=cctv',
+      '/demo?view=responders',
       '/demo?view=aero',
+      '/demo?view=weather',
       '/citizen',
       '/about',
     ]) {
@@ -226,10 +233,13 @@ for (const [name, width, height] of [
     else await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await page
       .getByRole('navigation', { name: 'Demo modules' })
-      .getByRole('link', { name: 'IoT & Weather' })
+      .getByRole('link', { name: 'Environmental Intelligence' })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'IoT & Weather', exact: true }),
+      page.getByRole('heading', {
+        name: 'Environmental Intelligence',
+        exact: true,
+      }),
     ).toBeVisible();
   });
 }
@@ -283,4 +293,104 @@ test('MapLibre renders the local geometry when WebGL is available', async ({
   } finally {
     await browser.close();
   }
+});
+
+test('environmental observations use saved thresholds and preserve evidence through verification', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=weather');
+  await expect(
+    page.getByRole('heading', {
+      name: 'How observations inform flood assessment',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/no scientifically validated flood prediction/),
+  ).toBeVisible();
+  await page.getByLabel('LGU scope').selectOption('Municipal • Calamba');
+  await expect(page.getByLabel('Station')).toHaveValue('S-03');
+  await expect(page.getByText('Degraded', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Station').locator('option')).toHaveCount(1);
+  await page.getByLabel('Observation metric').selectOption('pressure');
+  await expect(
+    page.getByRole('heading', { name: 'Atmospheric pressure · hPa' }),
+  ).toBeVisible();
+  const simulate = page.getByRole('button', {
+    name: 'Simulate threshold event',
+  });
+  await expect(simulate).toBeDisabled();
+  await page.getByLabel('Atmospheric pressure threshold (hPa)').fill('1011');
+  await page.getByRole('button', { name: 'Save threshold' }).click();
+  await expect(simulate).toBeEnabled();
+
+  await page.reload();
+  await page.getByLabel('LGU scope').selectOption('Municipal • Calamba');
+  await page.getByLabel('Observation metric').selectOption('pressure');
+  await expect(
+    page.getByLabel('Atmospheric pressure threshold (hPa)'),
+  ).toHaveValue('1011');
+  await simulate.click();
+  await expect(simulate).toBeDisabled();
+  await page.getByRole('button', { name: 'View queued alert' }).click();
+  await expect(page.getByLabel('LGU scope')).toHaveValue('Municipal • Calamba');
+  await page
+    .getByRole('button', { name: /Atmospheric pressure below threshold/ })
+    .click();
+  const alert = page.getByRole('dialog', {
+    name: 'Atmospheric pressure below threshold',
+  });
+  await expect(alert.getByText('Simulated threshold assessment')).toBeVisible();
+  await expect(alert.getByText('Demo limit · 1011 hPa')).toBeVisible();
+  await expect(
+    alert.getByText('Atmospheric pressure · 1009 hPa'),
+  ).toBeVisible();
+  await alert.getByRole('button', { name: 'Verify alert' }).click();
+  await alert.getByRole('button', { name: 'Create incident' }).click();
+  await expect(
+    page.getByRole('dialog').getByText('Verified', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByText(/Atmospheric pressure 1009 hPa, demo limit 1011 hPa/),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await page.getByRole('button', { name: 'Confirm reset' }).click();
+  await page.getByRole('link', { name: 'Environmental Intelligence' }).click();
+  await page.getByLabel('Observation metric').selectOption('pressure');
+  await expect(
+    page.getByLabel('Atmospheric pressure threshold (hPa)'),
+  ).toHaveValue('1005');
+});
+
+test('operator moves from a searched map record into the incident drawer', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=live');
+  await page.getByLabel('Find on map').fill('elevated creek');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.getByRole('button', { name: 'Fit map to area' }).click();
+  await page
+    .getByRole('button', { name: 'Elevated creek level', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Open incident', exact: true })
+    .click();
+  await expect(
+    page.getByRole('dialog', { name: 'Elevated creek level' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Laguna operations map' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Incidents', exact: true }).click();
+  await page.getByLabel('Search incidents').fill('Calamba');
+  await page.getByLabel('Status', { exact: true }).selectOption('Assigned');
+  await expect(
+    page.getByRole('button', { name: 'Debris on access road' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Elevated creek level' }),
+  ).toHaveCount(0);
 });

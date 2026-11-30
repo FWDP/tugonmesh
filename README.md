@@ -21,6 +21,7 @@ Open the address printed by Next.js. Start on the landing page or open `/demo?gu
 | `/demo` | Command center and operational modules |
 | `/demo?guide=1` | Guided flood response |
 | `/demo?view=aero` | Fleet, human approvals, observations, and mission history |
+| `/demo?view=weather` | Environmental observations, historical trends, and configurable simulated thresholds |
 | `/citizen` | Public advisories, simulated reporting, and status tracking |
 | `/about` | Team and exploratory technology references |
 

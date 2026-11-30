@@ -9,34 +9,34 @@ import {
   Camera,
   CloudRain,
   Download,
-  Droplets,
   Gauge,
   Navigation,
   Network,
   RadioTower,
   Shield,
   Siren,
-  Thermometer,
-  Wind,
 } from 'lucide-react';
 import {
   assets,
-  categories,
+  incidentCategories,
   layers,
   severities,
   statuses,
   time,
-  weather,
   type Asset,
   type Event,
   type Incident,
   type Scope,
 } from '@/lib/fixtures';
+import {
+  metrics as metricsDefinition,
+  simulatedEnvironment,
+} from '@/lib/environment';
 import { observation } from '@/lib/simulation';
 import { skywalker } from '@/app/about/content';
 import { useDemo } from './state';
 import { Badge, Dialog, Empty, Panel, Timeline } from './ui';
-import { Areas, Bars, Donut } from './charts';
+import { Bars, Donut } from './charts';
 import { OpsMap } from './ops-map';
 import { exportCsv, IncidentTable } from './incidents';
 
@@ -85,16 +85,24 @@ export function Overview({
   events,
   onNav,
   onGuide,
+  onOpen,
 }: {
   inventory: Asset[];
   incidents: Incident[];
   events: Event[];
   onNav: (value: string) => void;
   onGuide: () => void;
+  onOpen: (id: string) => void;
 }) {
   const { data } = useDemo();
   const cameras = inventory.filter((a) => a.layer === 'CCTV');
-  const active = incidents.filter((i) => i.status !== 'Resolved');
+  const active = incidents
+    .filter((i) => i.status !== 'Resolved')
+    .sort(
+      (a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity),
+    );
+  const station = inventory.find((asset) => asset.layer === 'Sensors');
+  const reading = station && simulatedEnvironment.history(station.id).at(-1);
   const pending = events.filter((e) => e.state === 'Pending');
   const points = useMemo(
     () => pointsFor(inventory, incidents),
@@ -138,53 +146,37 @@ export function Overview({
       color: 'amber',
     },
   ];
-  const trend = ['Flooding', 'Water level', 'Obstruction', 'Smoke'].map(
-    (name, index) => ({
-      name,
-      value: incidents.filter(
-        (i) =>
-          i.category ===
-          [
-            'Flooding',
-            'Rising water level',
-            'Road obstruction',
-            'Smoke indicator',
-          ][index],
-      ).length,
-    }),
-  );
+  const trend = [
+    ['Flooding', 'Flooding'],
+    ['Water level', 'Rising water level'],
+    ['Obstruction', 'Road obstruction'],
+    ['Smoke', 'Smoke indicator'],
+    ['Other thresholds', 'Environmental threshold'],
+  ].map(([name, category]) => ({
+    name,
+    value: incidents.filter((incident) => incident.category === category)
+      .length,
+  }));
   return (
     <>
-      <div className="scenario-banner">
-        <div className="scenario-icon">
-          <Network size={24} />
-        </div>
-        <div>
-          <strong>Experience a coordinated flood response</strong>
-          <p>
-            Follow a camera alert through verification, aerial assessment, and
-            response.
-          </p>
-        </div>
-        <button className="button primary small" onClick={onGuide}>
-          Start guided scenario <ArrowRight size={16} />
-        </button>
-      </div>
-      <div className="metrics">
-        {metrics.map(({ title, value, caption, icon: Icon, color }) => (
-          <article className="metric" key={title}>
-            <div>
-              <span>{title}</span>
-              <div className={'metric-icon ' + color}>
-                <Icon size={17} />
-              </div>
+      <div className="operational-strip" aria-label="Operational status">
+        {[metrics[4], metrics[2], metrics[3], metrics[0], metrics[1]].map(
+          ({ title, value, caption, icon: Icon }, index) => (
+            <div key={title}>
+              <span>
+                <Icon
+                  size={14}
+                  className={index === 0 && value ? 'attention' : undefined}
+                />{' '}
+                {title}
+              </span>
+              <strong>{value}</strong>
+              <small>{caption}</small>
             </div>
-            <strong>{value}</strong>
-            <small>{caption}</small>
-          </article>
-        ))}
+          ),
+        )}
       </div>
-      <div className="overview-grid">
+      <div className="overview-grid priority-grid">
         <Panel
           title="Operations map"
           aside={
@@ -193,15 +185,15 @@ export function Overview({
             </button>
           }
         >
-          <OpsMap points={points} compact />
+          <OpsMap points={points} compact onOpen={onOpen} />
         </Panel>
         <Panel
-          title="AI event queue"
+          title="Verification queue"
           aside={<Badge tone="amber">{pending.length} pending</Badge>}
         >
           <div className="event-queue">
             {pending.length ? (
-              pending.slice(0, 4).map((e) => (
+              pending.slice(0, 6).map((e) => (
                 <button
                   key={e.id}
                   onClick={() =>
@@ -232,16 +224,20 @@ export function Overview({
           </button>
         </Panel>
       </div>
-      <div className="secondary-grid">
-        <Panel title="Incidents by category" aside={<Badge>Simulated</Badge>}>
-          <Bars data={trend} />
+      <div className="overview-grid overview-worklist">
+        <Panel
+          title="Active incidents"
+          aside={
+            <button className="text-button" onClick={() => onNav('incidents')}>
+              All incidents <ArrowUpRight size={14} />
+            </button>
+          }
+        >
+          <IncidentTable items={active} onOpen={onOpen} />
         </Panel>
-        <Panel title="Incident severity">
-          <Donut data={severityCounts(incidents)} />
-        </Panel>
-        <Panel title="Recent activity">
+        <Panel title="Recent response activity">
           <Timeline
-            logs={[...data.activity]
+            logs={data.activity
               .filter(
                 (entry) =>
                   events.some((event) => entry.text.includes(event.title)) ||
@@ -254,6 +250,62 @@ export function Overview({
           />
         </Panel>
       </div>
+      <div className="overview-grid">
+        <Panel
+          title="Environmental conditions"
+          aside={
+            <button className="text-button" onClick={() => onNav('weather')}>
+              Station readings <ArrowUpRight size={14} />
+            </button>
+          }
+        >
+          {station && reading ? (
+            <div className="panel-pad stack">
+              <p className="muted">
+                {station.name} · {time(reading.observedAt)} PHT
+              </p>
+              <div className="operational-strip environmental-strip">
+                {(['rainfall', 'soil', 'water'] as const).map((key) => (
+                  <div key={key}>
+                    <span>{metricsDefinition[key].label}</span>
+                    <strong>
+                      {reading.values[key]}{' '}
+                      <small>{metricsDefinition[key].unit}</small>
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <Empty>No station readings in this scope.</Empty>
+          )}
+        </Panel>
+        <Panel title="Guided flood response">
+          <div className="panel-pad stack">
+            <p className="muted">
+              Verify a flood alert and coordinate the response from assessment
+              to resolution.
+            </p>
+            <button className="button small" onClick={onGuide}>
+              Start guided scenario <ArrowRight size={15} />
+            </button>
+          </div>
+        </Panel>
+      </div>
+      <details className="panel overview-history">
+        <summary>Incident analysis</summary>
+        <div className="secondary-grid">
+          <Panel title="Incidents by category">
+            <Bars data={trend} />
+          </Panel>
+          <Panel title="Incident severity">
+            <Donut data={severityCounts(incidents)} />
+          </Panel>
+          <Panel title="Incident trend">
+            <Bars data={incidentTrend(incidents)} />
+          </Panel>
+        </div>
+      </details>
       <div className="overview-grid">
         <Panel title="Device connectivity">
           <div className="stack panel-pad">
@@ -268,9 +320,6 @@ export function Overview({
               <Empty>No camera records in this scope.</Empty>
             )}
           </div>
-        </Panel>
-        <Panel title="Incident trend" aside={<Badge>By day</Badge>}>
-          <Bars data={incidentTrend(incidents)} />
         </Panel>
       </div>
     </>
@@ -294,12 +343,15 @@ function incidentTrend(items: Incident[]) {
 export function LiveOps({
   inventory,
   incidents,
+  onOpen,
 }: {
   inventory: Asset[];
   incidents: Incident[];
+  onOpen: (id: string) => void;
 }) {
   const [kind, setKind] = useState('All types');
   const [severity, setSeverity] = useState('All severities');
+  const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All statuses');
   const points = useMemo(
     () =>
@@ -311,9 +363,13 @@ export function LiveOps({
       ).filter(
         (p) =>
           (kind === 'All types' || p.layer === kind) &&
-          (status === 'All statuses' || p.status === status),
+          (status === 'All statuses' || p.status === status) &&
+          [p.name, p.id, p.place]
+            .join(' ')
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()),
       ),
-    [inventory, incidents, kind, severity, status],
+    [inventory, incidents, kind, severity, status, search],
   );
   return (
     <Panel
@@ -321,6 +377,15 @@ export function LiveOps({
       aside={<Badge tone="teal">{points.length} records</Badge>}
     >
       <div className="toolbar">
+        <label>
+          Find on map{' '}
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Asset, incident, or place"
+          />
+        </label>
         <label>
           Device type{' '}
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -352,7 +417,7 @@ export function LiveOps({
           </select>
         </label>
       </div>
-      <OpsMap points={points} />
+      <OpsMap points={points} onOpen={onOpen} />
       {!points.length && (
         <Empty>No map records match the selected filters.</Empty>
       )}
@@ -406,7 +471,7 @@ export function Cameras({
   const { dispatch } = useDemo();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All connectivity');
-  const [device, setDevice] = useState<Asset>();
+  const [deviceId, setDeviceId] = useState('');
   const [eventId, setEventId] = useState(selected);
   const [severity, setSeverity] = useState<(typeof severities)[number]>('High');
   const cameraList = inventory.filter(
@@ -416,8 +481,10 @@ export function Cameras({
       (filter === 'All connectivity' || a.status === filter),
   );
   const event = events.find((e) => e.id === eventId);
+  const device =
+    cameraList.find((camera) => camera.id === deviceId) ?? cameraList[0];
   return (
-    <>
+    <div className="cctv-workspace">
       <Panel title="Camera inventory" aside={<Badge>Fictional devices</Badge>}>
         <div className="toolbar">
           <label>
@@ -439,25 +506,48 @@ export function Cameras({
             </select>
           </label>
         </div>
-        <div className="card-grid panel-pad">
-          {cameraList.map((a) => (
-            <button
-              className="camera-card"
-              key={a.id}
-              onClick={() => setDevice(a)}
-            >
-              <CameraImage name={a.name} />
-              <span className="camera-label">
-                <span>
-                  <strong>{a.name}</strong>
-                  <small>
-                    {a.place} · {a.id}
-                  </small>
+        <div className="asset-workspace">
+          <div className="asset-list" aria-label="Camera selection">
+            {cameraList.map((a) => (
+              <button
+                className="asset-row"
+                aria-pressed={device?.id === a.id}
+                key={a.id}
+                onClick={() => setDeviceId(a.id)}
+              >
+                <span className="camera-label">
+                  <span>
+                    <strong>{a.name}</strong>
+                    <small>
+                      {a.place} · {a.id}
+                    </small>
+                  </span>
+                  <Badge tone={tone(a.status)}>{a.status}</Badge>
                 </span>
-                <Badge tone={tone(a.status)}>{a.status}</Badge>
-              </span>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
+          {device && (
+            <div className="asset-inspection stack">
+              <div className="status-line">
+                <h3>{device.name}</h3>
+                <Badge tone={tone(device.status)}>{device.status}</Badge>
+              </div>
+              <CameraImage name={device.name} />
+              <small className="muted">
+                {device.id} · {device.place} ·{' '}
+                {device.status === 'Offline'
+                  ? 'Uplink unavailable'
+                  : 'Simulated low-bandwidth event summaries'}
+              </small>
+              <small className="muted">
+                Edge processing ·{' '}
+                {device.status === 'Offline'
+                  ? 'Offline'
+                  : 'Simulated local processing'}
+              </small>
+            </div>
+          )}
         </div>
         {!cameraList.length && (
           <Empty>No cameras match the selected filters.</Empty>
@@ -492,33 +582,30 @@ export function Cameras({
           )}
         </div>
       </Panel>
-      {device && (
-        <Dialog title={device.name} onClose={() => setDevice(undefined)}>
-          <div className="detail-content">
-            <CameraImage name={device.name} />
-            <div className="status-line">
-              <span>Connectivity</span>
-              <Badge tone={tone(device.status)}>{device.status}</Badge>
-            </div>
-            <p className="muted">
-              Simulated uplink ·{' '}
-              {device.status === 'Offline'
-                ? 'unavailable'
-                : 'low-bandwidth event summaries'}
-            </p>
-            <p className="muted">
-              Edge processing ·{' '}
-              {device.status === 'Offline'
-                ? 'offline'
-                : 'illustrative local processing'}
-            </p>
-          </div>
-        </Dialog>
-      )}
       {event && (
-        <Dialog title={event.title} onClose={() => setEventId('')}>
+        <Dialog
+          variant="drawer"
+          title={event.title}
+          onClose={() => setEventId('')}
+        >
           <div className="detail-content">
-            <CameraImage name={event.source} />
+            {event.thresholdEvidence ? (
+              <div className="info-box">
+                <strong>Simulated threshold assessment</strong>
+                <p>
+                  {metricsDefinition[event.thresholdEvidence.metric].label} ·{' '}
+                  {event.thresholdEvidence.value}{' '}
+                  {metricsDefinition[event.thresholdEvidence.metric].unit}
+                </p>
+                <p>
+                  Demo limit · {event.thresholdEvidence.limit}{' '}
+                  {metricsDefinition[event.thresholdEvidence.metric].unit}
+                </p>
+                <p>Observed {time(event.thresholdEvidence.observedAt)} PHT</p>
+              </div>
+            ) : event.confidence !== undefined ? (
+              <CameraImage name={event.source} />
+            ) : null}
             <p className="muted">
               {event.source} · {event.place} · {time(event.timestamp)} PHT
             </p>
@@ -585,7 +672,7 @@ export function Cameras({
           </div>
         </Dialog>
       )}
-    </>
+    </div>
   );
 }
 
@@ -606,7 +693,13 @@ export function Aero({
   const { data, dispatch } = useDemo();
   const [request, setRequest] = useState('');
   const [aircraft, setAircraft] = useState('');
-  const fleet = inventory.filter((a) => a.layer === 'Aircraft');
+  const fleet = useMemo(
+    () => inventory.filter((a) => a.layer === 'Aircraft'),
+    [inventory],
+  );
+  const [focusedId, setFocusedId] = useState('');
+  const focused = fleet.find((asset) => asset.id === focusedId) ?? fleet[0];
+  const telemetry = focused && aeroDetails[focused.id];
   const missions = data.missions.filter((m) =>
     incidents.some((i) => i.id === m.incident),
   );
@@ -623,37 +716,68 @@ export function Aero({
         title="TugonMesh Aero fleet"
         aside={<Badge tone="teal">Fictional aircraft</Badge>}
       >
-        <div className="card-grid panel-pad">
-          {fleet.map((a) => {
-            const [kind, battery, connection] = aeroDetails[a.id];
-            return (
-              <article className="inner-card aero-card" key={a.id}>
-                <div className="status-line">
-                  <span className="metric-icon blue">
-                    <Navigation size={19} />
-                  </span>
-                  <Badge tone={tone(a.status)}>{a.status}</Badge>
+        <div className="asset-workspace">
+          <div className="asset-list" aria-label="Aircraft selection">
+            {fleet.map((asset) => (
+              <button
+                className="asset-row camera-label"
+                key={asset.id}
+                aria-pressed={focused?.id === asset.id}
+                onClick={() => setFocusedId(asset.id)}
+              >
+                <span>
+                  <strong>{asset.name}</strong>
+                  <small>
+                    {asset.id} · {asset.place}
+                  </small>
+                </span>
+                <Badge tone={tone(asset.status)}>{asset.status}</Badge>
+              </button>
+            ))}
+          </div>
+          {focused && telemetry && (
+            <div className="asset-inspection stack">
+              <div className="status-line">
+                <div>
+                  <h3>{focused.name}</h3>
+                  <small>
+                    {telemetry[0]} · {focused.place}
+                  </small>
                 </div>
-                <h3>{a.name}</h3>
-                <p>
-                  {kind} · {a.place}
-                </p>
-                <div className="status-line">
+                <Badge>Simulated telemetry</Badge>
+              </div>
+              <div className="operational-strip environmental-strip">
+                <div>
                   <span>
-                    <BatteryMedium size={17} /> {battery}% battery
+                    <BatteryMedium size={15} /> Battery
                   </span>
-                  <span>
-                    <RadioTower size={17} /> {connection}
-                  </span>
+                  <strong>{telemetry[1]}%</strong>
+                  <progress
+                    aria-label={focused.name + ' simulated battery'}
+                    max={100}
+                    value={telemetry[1]}
+                  />
                 </div>
-                <progress
-                  aria-label={a.name + ' simulated battery'}
-                  value={battery}
-                  max={100}
-                />
-              </article>
-            );
-          })}
+                <div>
+                  <span>
+                    <RadioTower size={15} /> Connection
+                  </span>
+                  <strong>{telemetry[2]}</strong>
+                </div>
+                <div>
+                  <span>Assessments</span>
+                  <strong>
+                    {
+                      missions.filter(
+                        (mission) => mission.aircraft === focused.name,
+                      ).length
+                    }
+                  </strong>
+                </div>
+              </div>
+              <OpsMap points={fleet} compact onSelect={setFocusedId} />
+            </div>
+          )}
         </div>
         {!fleet.length && <Empty>No aircraft in this scope.</Empty>}
       </Panel>
@@ -770,92 +894,6 @@ export function Aero({
   );
 }
 
-export function Weather({
-  inventory,
-  onQueue,
-}: {
-  inventory: Asset[];
-  onQueue: () => void;
-}) {
-  const { dispatch } = useDemo();
-  const [queued, setQueued] = useState(false);
-  return (
-    <>
-      <div className="metrics weather-metrics">
-        {[
-          { title: 'Rainfall', value: '18 mm', icon: CloudRain },
-          { title: 'Water level', value: '1.9 m', icon: Droplets },
-          { title: 'Temperature', value: '27 °C', icon: Thermometer },
-          { title: 'Wind', value: '12 km/h', icon: Wind },
-        ].map(({ title, value, icon: Icon }) => (
-          <article className="metric" key={title}>
-            <div>
-              <span>{title}</span>
-              <span className="metric-icon teal">
-                <Icon size={17} />
-              </span>
-            </div>
-            <strong>{value}</strong>
-            <small>Seeded reading</small>
-          </article>
-        ))}
-      </div>
-      <div className="two-grid">
-        <Panel title="Hourly rainfall · mm">
-          <Areas data={weather} keys={['rainfall']} />
-        </Panel>
-        <Panel title="Water level · m">
-          <Areas data={weather} keys={['water']} />
-        </Panel>
-      </div>
-      <div className="two-grid">
-        <Panel title="Sensor availability">
-          <div className="stack panel-pad">
-            {inventory
-              .filter((a) => a.layer === 'Sensors')
-              .map((a) => (
-                <div className="status-line" key={a.id}>
-                  <span>{a.name}</span>
-                  <Badge tone={tone(a.status)}>{a.status}</Badge>
-                </div>
-              ))}
-          </div>
-        </Panel>
-        <Panel title="Weather advisories & thresholds">
-          <div className="panel-pad stack">
-            <Badge tone="amber">Illustrative advisory</Badge>
-            <p className="muted">
-              The seeded model shows elevated water levels around Bay. Simulate
-              a threshold crossing to send an alert to human verification.
-            </p>
-            <div className="button-row">
-              <button
-                className="button primary small"
-                onClick={() => {
-                  dispatch({ type: 'threshold' });
-                  setQueued(true);
-                }}
-              >
-                Simulate threshold event
-              </button>
-              {queued && (
-                <button className="text-button" onClick={onQueue}>
-                  View queued alert <ArrowRight size={15} />
-                </button>
-              )}
-            </div>
-            {queued && (
-              <p role="status" className="muted">
-                Threshold event added to the shared queue.
-              </p>
-            )}
-          </div>
-        </Panel>
-      </div>
-    </>
-  );
-}
-
 export function Analytics({
   incidents,
   inventory,
@@ -923,7 +961,7 @@ export function Analytics({
       <div className="two-grid">
         <Panel title="Incidents by category">
           <Bars
-            data={categories.map((name) => ({
+            data={incidentCategories.map((name) => ({
               name,
               value: incidents.filter((i) => i.category === name).length,
             }))}
@@ -982,6 +1020,10 @@ export function Responders({
   onOpen: (id: string) => void;
 }) {
   const [team, setTeam] = useState('All teams');
+  const assignments = incidents.filter(
+    (incident) =>
+      incident.assigned && (team === 'All teams' || team === incident.assigned),
+  );
   return (
     <Panel title="Assigned field work" aside={<Badge>Simulated</Badge>}>
       <div className="toolbar">
@@ -999,12 +1041,36 @@ export function Responders({
           </select>
         </label>
       </div>
-      <IncidentTable
-        items={incidents.filter(
-          (i) => i.assigned && (team === 'All teams' || team === i.assigned),
+      <div className="responders-table">
+        <IncidentTable items={assignments} onOpen={onOpen} />
+      </div>
+      <div className="field-list">
+        {assignments.length ? (
+          assignments.map((incident) => (
+            <button
+              className="asset-row"
+              key={incident.id}
+              onClick={() => onOpen(incident.id)}
+            >
+              <span className="status-line">
+                <strong>{incident.title}</strong>
+                <Badge tone={incident.severity === 'High' ? 'red' : 'neutral'}>
+                  {incident.severity}
+                </Badge>
+              </span>
+              <small>
+                {incident.id} · {incident.place} · {incident.assigned}
+              </small>
+              <span className="status-line">
+                {incident.status}
+                <ArrowRight size={14} />
+              </span>
+            </button>
+          ))
+        ) : (
+          <Empty>No incidents assigned to this team.</Empty>
         )}
-        onOpen={onOpen}
-      />
+      </div>
     </Panel>
   );
 }
@@ -1105,8 +1171,16 @@ const integrations = [
     'Exploratory',
     'Human-approved assessments and illustrative observations.',
   ],
-  ['IoT / MQTT', 'Simulated', 'Seeded sensor readings and threshold events.'],
-  ['Weather data providers', 'Planned', 'Weather inputs and advisory context.'],
+  [
+    'IoT / MQTT',
+    'Simulated',
+    'Seeded sensor readings and threshold events. Future inputs include ESP32, MQTT, HTTP gateways, and water-level monitors.',
+  ],
+  [
+    'Weather data providers',
+    'Planned',
+    'Authorized weather inputs. PAGASA is a potential source subject to data access and terms.',
+  ],
   ['GIS services', 'Simulated', 'Local schematic and MapLibre geometry.'],
   [
     'Messaging gateways',
@@ -1126,22 +1200,32 @@ const integrations = [
 ];
 export function Integrations() {
   return (
-    <div className="card-grid">
-      {integrations.map(([name, status, text]) => (
-        <article key={name} className="inner-card">
-          <div className="status-line">
-            <span className="metric-icon blue">
-              <RadioTower size={18} />
-            </span>
-            <Badge tone={status === 'Simulated' ? 'teal' : 'neutral'}>
-              {status}
-            </Badge>
-          </div>
-          <h3>{name}</h3>
-          <p>{text}</p>
-        </article>
-      ))}
-    </div>
+    <Panel title="Integration catalog">
+      <div className="table-wrap">
+        <table className="integration-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col">Current status</th>
+              <th scope="col">Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            {integrations.map(([name, status, description]) => (
+              <tr key={name}>
+                <td>
+                  <strong>{name}</strong>
+                </td>
+                <td>
+                  <Badge>{status}</Badge>
+                </td>
+                <td>{description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
   );
 }
 export function Help({
