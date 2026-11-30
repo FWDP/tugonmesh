@@ -18,3 +18,5 @@ The previous overview presented individual KPI tiles and charts before it gave o
 Capture the same nine routes before and after at 1440 × 900. Capture the responder drawer at 390 × 844. The public hero preview is a local WebP of the implemented operations overview. Visual review covers the landing page, overview, live map, camera review, aerial inspection, environmental trends, incidents, citizen portal, and mobile responder drawer.
 
 Public team profiles use supplied headshots where available. The adjacent heading identifies each person, so the photo uses empty alternative text to avoid repeated announcements.
+
+Single-select fields reserve 32 px for the chevron, with a 10 px inset from the trailing edge. Forced-colors mode uses the browser’s native control. The landing headline uses looser tracking and italic emphasis for “resilient communities.”
