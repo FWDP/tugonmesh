@@ -729,3 +729,12 @@ tbody tr:hover {
     display: block;
   }
 }
+
+.team-headshot {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--ops-radius);
+  object-fit: cover;
+  object-position: center 25%;
+}

@@ -1,20 +1,21 @@
+import Image from 'next/image';
 import { ArrowUpRight, Mail, Navigation } from 'lucide-react';
 
 const team = [
   [
-    'DP',
+    '/team/david-genesis-pedeglorio.png',
     'David Genesis Pedeglorio',
     'Founder, Product & Technology',
     'Founder and CEO of Filipino Web Development Peers, a community of 17,000+ technology professionals. Software engineer, fractional CTO, startup adviser, community builder, and PH100 2024 honoree.',
   ],
   [
-    'CB',
+    '/team/chinie-barunday.png',
     'Chinie Barunday',
     'Growth & Product Experience Lead',
     'Entrepreneur, UI/UX designer, digital marketing strategist, FWDP CMO, GeNie Works Co-Founder and Co-CEO, and StellarPH PH100 2025 honoree.',
   ],
   [
-    'PK',
+    '/team/paul-torrizo-katigbak.png',
     'Paul Torrizo Katigbak',
     'Business Development & Operations Lead',
     'Banking and financial-services professional with nearly 20 years of experience, including almost 18 years as Assistant Business Manager at BPI. Experienced in sales, operations, customer relationship management, and team supervision.',
@@ -38,9 +39,15 @@ export function AboutContent() {
           </p>
         </div>
         <div className="team-grid">
-          {team.map(([initials, name, role, bio]) => (
+          {team.map(([headshot, name, role, bio]) => (
             <article key={name} className="cap-card">
-              <div className="initials">{initials}</div>
+              <Image
+                className="team-headshot"
+                src={headshot}
+                alt=""
+                width={96}
+                height={96}
+              />
               <h3>{name}</h3>
               <small>{role}</small>
               <p>{bio}</p>

@@ -448,8 +448,7 @@ main:has(.hero),
   display: block;
   margin-bottom: 8px;
 }
-.cap-icon,
-.initials {
+.cap-icon {
   width: 40px;
   height: 40px;
   display: grid;
@@ -458,10 +457,6 @@ main:has(.hero),
   background: #def6f0;
   color: #0c7165;
   font-weight: 750;
-}
-.initials {
-  width: 47px;
-  height: 47px;
 }
 .architecture {
   display: flex;
