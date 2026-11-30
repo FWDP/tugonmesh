@@ -1,10 +1,16 @@
-import type { EnvironmentalReading } from './environment';
-import type { Asset, Category, Place } from './fixtures';
+import type {
+  EnvironmentalReading,
+  MonitoringStation,
+  StationSensor,
+} from './environment';
+import type { Category, Place } from './fixtures';
 
 type DeviceStatus = 'online' | 'degraded' | 'offline' | 'unknown';
 type SourceKind =
   | 'esp32'
   | 'mqtt'
+  | 'lorawan'
+  | 'cellular'
   | 'http-gateway'
   | 'water-level'
   | 'rtsp'
@@ -26,7 +32,7 @@ export interface ObservationWindow {
 
 // External adapters may perform I/O. The demo uses a synchronous fixture implementation.
 export interface EnvironmentalProvider {
-  stations(): Asset[];
+  stations(): MonitoringStation[];
   history(stationId: string): EnvironmentalReading[];
 }
 
@@ -38,6 +44,16 @@ export interface EnvironmentalIngestProvider {
   discover(signal?: AbortSignal): Promise<ProviderSource[]>;
   read(
     sourceId: string,
+    window: ObservationWindow,
+    signal?: AbortSignal,
+  ): Promise<SourceReading[]>;
+}
+
+export interface StationIngestProvider extends EnvironmentalIngestProvider {
+  discoverStations(signal?: AbortSignal): Promise<MonitoringStation[]>;
+  readSensor(
+    stationId: string,
+    sensorId: StationSensor['id'],
     window: ObservationWindow,
     signal?: AbortSignal,
   ): Promise<SourceReading[]>;

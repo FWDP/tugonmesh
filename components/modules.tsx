@@ -592,6 +592,12 @@ export function Cameras({
             {event.thresholdEvidence ? (
               <div className="info-box">
                 <strong>Simulated threshold assessment</strong>
+                {event.thresholdEvidence.stationId && (
+                  <p>
+                    Station {event.thresholdEvidence.stationId} · Sensor{' '}
+                    {event.thresholdEvidence.sensorId}
+                  </p>
+                )}
                 <p>
                   {metricsDefinition[event.thresholdEvidence.metric].label} ·{' '}
                   {event.thresholdEvidence.value}{' '}

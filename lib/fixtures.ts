@@ -1,4 +1,8 @@
-import type { ThresholdEvidence, ThresholdOverrides } from './environment';
+import type {
+  ThresholdEvidence,
+  ThresholdOverrides,
+  StationThresholds,
+} from './environment';
 
 export const statuses = [
   'Detected',
@@ -101,11 +105,13 @@ export interface DemoData {
   missions: Mission[];
   activity: Log[];
   thresholds: ThresholdOverrides;
+  stationThresholds: StationThresholds;
 }
 export const seedTime = '2026-08-18T00:30:00.000Z';
 export const floodId = 'EV-101';
 export const initial: DemoData = {
   thresholds: {},
+  stationThresholds: {},
   events: [
     {
       id: floodId,
@@ -274,6 +280,15 @@ export const assets: Asset[] = [
     status: 'Degraded',
     x: 30,
     y: 56,
+  },
+  {
+    id: 'S-04',
+    name: 'Bay Outer Shore Node',
+    layer: 'Sensors',
+    place: 'Bay',
+    status: 'Offline',
+    x: 88,
+    y: 46,
   },
   {
     id: 'R-01',

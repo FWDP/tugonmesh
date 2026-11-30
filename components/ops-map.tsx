@@ -53,10 +53,12 @@ export function OpsMap({
   compact = false,
   onOpen,
   onSelect,
+  availableLayers = layers,
 }: {
   points: Asset[];
   compact?: boolean;
   onOpen?: (id: string) => void;
+  availableLayers?: readonly Layer[];
   onSelect?: (id: string) => void;
 }) {
   const [enabled, setEnabled] = useState<Layer[]>([...layers]);
@@ -198,7 +200,7 @@ export function OpsMap({
       <div className="map-controls">
         <div className="map-layers">
           <Layers size={16} />
-          {layers.map((layer) => (
+          {availableLayers.map((layer) => (
             <button
               key={layer}
               aria-pressed={enabled.includes(layer)}

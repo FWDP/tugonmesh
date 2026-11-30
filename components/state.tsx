@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import { simulation, type Action } from '@/lib/simulation';
-import { readThresholds } from '@/lib/environment';
+import { readThresholds, readStationThresholds } from '@/lib/environment';
 import type { DemoData } from '@/lib/fixtures';
 
 const key = 'tugonmesh.demo.v1';
@@ -17,7 +17,11 @@ function read() {
       Array.isArray(data.incidents) &&
       Array.isArray(data.missions) &&
       Array.isArray(data.activity)
-      ? ({ ...data, thresholds: readThresholds(data.thresholds) } as DemoData)
+      ? ({
+          ...data,
+          thresholds: readThresholds(data.thresholds),
+          stationThresholds: readStationThresholds(data.stationThresholds),
+        } as DemoData)
       : simulation.seed;
   } catch {
     return simulation.seed;

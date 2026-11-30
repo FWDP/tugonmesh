@@ -308,9 +308,11 @@ test('environmental observations use saved thresholds and preserve evidence thro
     page.getByText(/no scientifically validated flood prediction/),
   ).toBeVisible();
   await page.getByLabel('LGU scope').selectOption('Municipal • Calamba');
-  await expect(page.getByLabel('Station')).toHaveValue('S-03');
+  await expect(page.getByLabel('Station', { exact: true })).toHaveValue('S-03');
   await expect(page.getByText('Degraded', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Station').locator('option')).toHaveCount(1);
+  await expect(
+    page.getByLabel('Station', { exact: true }).locator('option'),
+  ).toHaveCount(1);
   await page.getByLabel('Observation metric').selectOption('pressure');
   await expect(
     page.getByRole('heading', { name: 'Atmospheric pressure · hPa' }),
@@ -393,4 +395,52 @@ test('operator moves from a searched map record into the incident drawer', async
   await expect(
     page.getByRole('button', { name: 'Elevated creek level' }),
   ).toHaveCount(0);
+});
+
+test('distributed stations isolate thresholds and retain environmental alert history', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=weather');
+  await expect(
+    page.getByRole('heading', { name: 'Monitoring station directory' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Bay Outer Shore Node', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Bay Outer Shore Node inspection' }),
+  ).toBeVisible();
+  await expect(page.getByText('Battery · 8% · Unavailable')).toBeVisible();
+  await expect(page.getByText(/0 of 5 sensors connected/)).toBeVisible();
+  const simulate = page.getByRole('button', {
+    name: 'Simulate threshold event',
+  });
+  await expect(simulate).toBeDisabled();
+
+  const station = page.getByLabel('Station', { exact: true });
+  await station.selectOption('S-01');
+  const waterLimit = page.getByLabel('Water level threshold (m)');
+  await waterLimit.fill('1.8');
+  await page.getByRole('button', { name: 'Save threshold' }).click();
+  await station.selectOption('S-02');
+  await expect(waterLimit).toHaveValue('1.5');
+  await station.selectOption('S-01');
+  await expect(waterLimit).toHaveValue('1.8');
+  await simulate.click();
+  const alert = page.getByRole('button', {
+    name: /Water level threshold exceeded.*Bay Rain Gauge/,
+  });
+  await alert.click();
+  const review = page.getByRole('dialog', {
+    name: 'Water level threshold exceeded',
+  });
+  await expect(review.getByText('Demo limit · 1.8 m')).toBeVisible();
+  await review.getByRole('button', { name: 'Dismiss false alert' }).click();
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await page.getByRole('link', { name: 'Environmental Intelligence' }).click();
+  await expect(
+    page.getByRole('button', {
+      name: /Water level threshold exceeded.*Dismissed/,
+    }),
+  ).toBeVisible();
 });

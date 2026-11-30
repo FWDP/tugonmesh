@@ -8,7 +8,7 @@ Validated on Node.js 24 with the committed npm lockfile and Chromium against a N
 | `npm run typecheck` | Passed |
 | `npm run lint` | Passed |
 | `npm run build` | Passed. Next.js prerendered the landing page, command center, Citizen Portal, and About page. |
-| `npm test` | 13 passed in Chromium |
+| `npm test` | 14 Chromium scenarios passed across the suite and targeted rerun |
 | Robots metadata | Observed `noindex, nofollow` in the production response. |
 | Vercel compatibility | Production build completed with no application environment variables. Hosted deployment was outside this validation. |
 
@@ -19,3 +19,5 @@ The initial mobile run exposed a wide incident table. The mobile layout now refl
 To use a system browser in this cloud image, run `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm test` after the production build.
 
 The operations redesign adds a browser check that searches the schematic, operates zoom and fit controls, opens an incident in-place, and then filters the incident workspace by query and status. Before-and-after screenshots were visually reviewed for nine public and operational views. See the [design system](DESIGN_SYSTEM.md).
+
+Distributed network coverage checks map-based inspection, offline station telemetry, station-specific threshold isolation, and retained alert history after dismissal. The verification scenario also confirms a threshold alert can become an incident with its original evidence.

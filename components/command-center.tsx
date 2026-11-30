@@ -414,7 +414,11 @@ export function CommandCenter() {
             />
           )}
           {selected.id === 'weather' && (
-            <Weather inventory={inventory} onQueue={() => navigate('cctv')} />
+            <Weather
+              inventory={inventory}
+              onQueue={() => navigate('cctv')}
+              onAlert={(event) => navigate('cctv', { event })}
+            />
           )}
           {selected.id === 'incidents' && (
             <IncidentModule items={incidents} onOpen={openIncident} />

@@ -3,7 +3,8 @@ import {
   hasPendingThreshold,
   metrics,
   simulatedEnvironment,
-  thresholdFor,
+  stationLimit,
+  sensorFor,
   validThreshold,
   type EnvironmentalMetric,
 } from './environment';
@@ -24,7 +25,12 @@ export type Action =
   | { type: 'reset' }
   | { type: 'review'; id: string; state: 'Verified' | 'Dismissed' }
   | { type: 'convert'; id: string; severity: Severity }
-  | { type: 'configure-threshold'; metric: EnvironmentalMetric; limit: number }
+  | {
+      type: 'configure-threshold';
+      stationId: string;
+      metric: EnvironmentalMetric;
+      limit: number;
+    }
   | { type: 'threshold'; stationId: string; metric: EnvironmentalMetric }
   | {
       type: 'report';
@@ -114,11 +120,23 @@ export const simulation: SimulationProvider = {
         );
       }
       case 'configure-threshold': {
-        const { metric, limit } = action;
-        if (!validThreshold(metric, limit)) return state;
+        const { stationId, metric, limit } = action;
+        if (
+          !validThreshold(metric, limit) ||
+          !simulatedEnvironment
+            .stations()
+            .some((station) => station.id === stationId)
+        )
+          return state;
         return {
           ...state,
-          thresholds: { ...state.thresholds, [metric]: limit },
+          stationThresholds: {
+            ...state.stationThresholds,
+            [stationId]: {
+              ...state.stationThresholds[stationId],
+              [metric]: limit,
+            },
+          },
         };
       }
       case 'threshold': {
@@ -127,10 +145,19 @@ export const simulation: SimulationProvider = {
           .stations()
           .find((asset) => asset.id === stationId);
         const sample = simulatedEnvironment.history(stationId).at(-1);
-        const limit = thresholdFor(metric, state.thresholds);
+        const limit = stationLimit(
+          stationId,
+          metric,
+          state.stationThresholds,
+          state.thresholds,
+        );
         if (!station || station.status === 'Offline' || !sample) return state;
+        const sensor = sensorFor(station, metric);
+        if (sensor?.connectivity !== 'Connected') return state;
         const value = sample.values[metric];
         const evidence = {
+          stationId,
+          sensorId: sensor.id,
           metric,
           value,
           limit,

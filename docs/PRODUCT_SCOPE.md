@@ -6,7 +6,7 @@ TugonMesh demonstrates a human-verified incident lifecycle spanning simulated CC
 | --- | --- |
 | CCTV and edge AI | Synthetic feed illustrations, seeded confidence, operator review, dismissal, and incident conversion |
 | Aerial intelligence | Fictional aircraft, illustrative battery and connectivity, operator approval, and generated demo observations |
-| Environmental monitoring | Scope-filtered station histories for seven metrics, sensor connectivity, configurable thresholds, and simulated alerts in the human verification queue |
+| Environmental monitoring | Simulated Laguna Lake station directory and map, multi-sensor nodes, connectivity and maintenance telemetry, seven historical metrics, per-station thresholds, and verification-linked alert history |
 | Incidents and responders | List and Kanban, verification, assignment, notes, simulated evidence, scoped escalation, advisories, resolution, audit |
 | Citizen Portal | Verified demo advisories, reference-based tracking, simulated photo flag, illustrative evacuation information |
 | LGU network | Scoped record visibility and selected incident summaries |

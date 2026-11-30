@@ -69,11 +69,33 @@ export const metrics = {
 
 export type EnvironmentalMetric = keyof typeof metrics;
 export type ThresholdOverrides = Partial<Record<EnvironmentalMetric, number>>;
+export type StationThresholds = Record<string, ThresholdOverrides>;
+export interface StationSensor {
+  id: string;
+  name: string;
+  metrics: readonly EnvironmentalMetric[];
+  connectivity: 'Connected' | 'Disconnected';
+}
+export interface MonitoringStation extends Asset {
+  layer: 'Sensors';
+  location: string;
+  power: {
+    source: 'Solar + battery' | 'Battery';
+    batteryPercent: number;
+    state: 'Charging' | 'Discharging' | 'Unavailable';
+  };
+  uplink: 'LoRaWAN' | 'Cellular' | 'MQTT gateway';
+  lastTransmission: string;
+  maintenance: 'Current' | 'Inspection due' | 'Service required';
+  sensors: StationSensor[];
+}
 export interface EnvironmentalReading {
   observedAt: string;
   values: Record<EnvironmentalMetric, number>;
 }
 export interface ThresholdEvidence {
+  stationId?: string;
+  sensorId?: string;
   metric: EnvironmentalMetric;
   value: number;
   limit: number;
@@ -116,6 +138,36 @@ export function readThresholds(value: unknown): ThresholdOverrides {
   return thresholds;
 }
 
+export const stationLimit = (
+  stationId: string,
+  metric: EnvironmentalMetric,
+  stationThresholds: StationThresholds,
+  legacyThresholds: ThresholdOverrides,
+) =>
+  stationThresholds[stationId]?.[metric] ??
+  thresholdFor(metric, legacyThresholds);
+
+export function readStationThresholds(value: unknown): StationThresholds {
+  if (!value || typeof value !== 'object') return {};
+  const stored = value as Record<string, unknown>;
+  return Object.fromEntries(
+    stations.flatMap(({ id }) => {
+      const overrides = readThresholds(stored[id]);
+      return Object.keys(overrides).length ? [[id, overrides]] : [];
+    }),
+  );
+}
+
+export const sensorFor = (
+  station: MonitoringStation,
+  metric: EnvironmentalMetric,
+) => station.sensors.find((sensor) => sensor.metrics.includes(metric));
+
+export const belongsToStation = (event: Event, station: Asset) =>
+  event.thresholdEvidence?.stationId
+    ? event.thresholdEvidence.stationId === station.id
+    : event.place === station.place && event.source === station.name;
+
 export function hasPendingThreshold(
   events: Event[],
   station: Asset,
@@ -123,8 +175,7 @@ export function hasPendingThreshold(
 ) {
   return events.some(
     (event) =>
-      event.place === station.place &&
-      event.source === station.name &&
+      belongsToStation(event, station) &&
       event.state === 'Pending' &&
       event.thresholdEvidence?.metric === evidence.metric &&
       event.thresholdEvidence.limit === evidence.limit &&
@@ -145,21 +196,95 @@ const offsets: Record<string, number[]> = {
   'S-01': [0, 0, 0, 0, 0, 0, 0],
   'S-02': [-2, -5, -4, 1, 1, -0.2, -1],
   'S-03': [-4, -10, -8, 2, 3, -0.4, 3],
+  'S-04': [1, 2, 1, 0, 0, 0.1, 1],
 };
 
+const profiles: Record<
+  string,
+  Pick<MonitoringStation, 'location' | 'power' | 'uplink' | 'maintenance'>
+> = {
+  'S-01': {
+    location: 'Illustrative southeast lake shore',
+    power: { source: 'Solar + battery', batteryPercent: 86, state: 'Charging' },
+    uplink: 'LoRaWAN',
+    maintenance: 'Current',
+  },
+  'S-02': {
+    location: 'Illustrative southwest lake inlet',
+    power: {
+      source: 'Solar + battery',
+      batteryPercent: 68,
+      state: 'Discharging',
+    },
+    uplink: 'MQTT gateway',
+    maintenance: 'Current',
+  },
+  'S-03': {
+    location: 'Illustrative western lake shore',
+    power: { source: 'Battery', batteryPercent: 34, state: 'Discharging' },
+    uplink: 'Cellular',
+    maintenance: 'Inspection due',
+  },
+  'S-04': {
+    location: 'Illustrative outer Bay shore',
+    power: { source: 'Battery', batteryPercent: 8, state: 'Unavailable' },
+    uplink: 'LoRaWAN',
+    maintenance: 'Service required',
+  },
+};
+
+const instruments = [
+  { suffix: 'WL', name: 'Water-level probe', metrics: ['water'] },
+  { suffix: 'RG', name: 'Rain gauge', metrics: ['rainfall'] },
+  {
+    suffix: 'AT',
+    name: 'Atmospheric probe',
+    metrics: ['temperature', 'humidity', 'pressure'],
+  },
+  { suffix: 'SM', name: 'Soil moisture probe', metrics: ['soil'] },
+  { suffix: 'WS', name: 'Anemometer', metrics: ['wind'] },
+] as const satisfies readonly {
+  suffix: string;
+  name: string;
+  metrics: readonly EnvironmentalMetric[];
+}[];
+
+const timestamp = (index: number) =>
+  new Date(Date.UTC(2026, 7, 17, 22 + index)).toISOString();
+
+const stations: MonitoringStation[] = assets
+  .filter((asset) => asset.layer === 'Sensors')
+  .map((asset) => ({
+    ...asset,
+    ...profiles[asset.id],
+    layer: 'Sensors',
+    lastTransmission: timestamp(asset.status === 'Offline' ? 3 : 6),
+    sensors: instruments.map(({ suffix, name, metrics }) => ({
+      id: asset.id + '-' + suffix,
+      name,
+      metrics,
+      connectivity:
+        asset.status === 'Offline' || (asset.id === 'S-03' && suffix === 'WS')
+          ? 'Disconnected'
+          : 'Connected',
+    })),
+  }));
+
 export const simulatedEnvironment: EnvironmentalProvider = {
-  stations: () => assets.filter((asset) => asset.layer === 'Sensors'),
+  stations: () => stations,
   history(stationId) {
     const offset = offsets[stationId];
     if (!offset) return [];
-    return baseline.map((row, index) => ({
-      observedAt: new Date(Date.UTC(2026, 7, 17, 22 + index)).toISOString(),
-      values: Object.fromEntries(
-        metricKeys.map((metric, column) => [
-          metric,
-          Number((row[column] + offset[column]).toFixed(1)),
-        ]),
-      ) as EnvironmentalReading['values'],
-    }));
+    return baseline
+      .slice(0, stationId === 'S-04' ? 4 : baseline.length)
+      .map((row, index) => ({
+        observedAt: timestamp(index),
+        values: Object.fromEntries(
+          metricKeys.map((metric, column) => [
+            metric,
+            Number((row[column] + offset[column]).toFixed(1)),
+          ]),
+        ) as EnvironmentalReading['values'],
+      }));
   },
 };

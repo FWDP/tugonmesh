@@ -682,3 +682,50 @@ tbody tr:hover {
     grid-column: 1/-1;
   }
 }
+
+.station-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  gap: 12px;
+}
+.station-workspace .map-stage {
+  height: 250px;
+}
+.station-directory {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.station-directory button {
+  display: grid;
+  gap: 3px;
+  padding: 9px 13px;
+}
+.station-directory small,
+.station-telemetry dt {
+  color: var(--ops-muted);
+  font-size: 11px;
+}
+.station-telemetry {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 13px;
+}
+.station-telemetry dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .station-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .station-telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .station-table tbody td:last-child {
+    display: block;
+  }
+}
