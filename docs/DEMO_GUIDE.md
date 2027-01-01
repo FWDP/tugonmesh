@@ -23,3 +23,7 @@ Start on the landing page and choose **Explore Guided Scenario**. For a fresh pr
 ## Civic homepage
 
 At `/`, Launch Interactive Demo opens the command center. Explore Guided Scenario starts the flood walkthrough. The Laguna illustration links to simulated aerial, camera and weather views. Tourism, relief logistics and hardware connections are concepts. The contact section directs inquiries to FWDP. Use the original files under `public/branding/` for the wordmark and icon.
+
+## Leadership and ecosystem
+
+The homepage lists three leads and a separate individual adviser at `/#leadership`. The adviser entry uses the supplied titles pending an approved biography and photo. The text directory at `/#ecosystem` distinguishes community support, technology focus and potential collaborations.

@@ -18,6 +18,51 @@ import {
 import { Brand } from '@/components/brand';
 import s from './home.module.css';
 
+const leadership = [
+  [
+    '/team/david-genesis-pedeglorio.png',
+    'David Genesis Pedeglorio',
+    'Founder & Technology Lead',
+    'David is the founder and CEO of Filipino Web Development Peers. He works as a software engineer, fractional CTO and startup adviser.',
+  ],
+  [
+    '/team/chinie-barunday.png',
+    'Chinie Barunday',
+    'Product & Marketing Lead',
+    'Chinie is a UI/UX designer and digital marketing strategist. She serves as FWDP’s chief marketing officer and co-founded GeNie Works.',
+  ],
+  [
+    '/team/paul-torrizo-katigbak.png',
+    'Paul Katigbak',
+    'Business Development & Government Relations',
+    'Paul has nearly 20 years of experience in banking and financial services, including almost 18 years as Assistant Business Manager at BPI.',
+  ],
+];
+
+const ecosystem = [
+  [
+    'Filipino Web Development Peers (FWDP)',
+    'Community support',
+    'FWDP’s network of 17,000+ technology professionals supports software development for TugonMesh.',
+  ],
+  ['CRYMTON', 'Technology focus', 'CCTV and electric vehicle solutions.'],
+  [
+    'Skywalker',
+    'Exploratory collaboration',
+    'Potential uses for drones include aerial assessment and emergency logistics.',
+  ],
+  [
+    'Synerflight',
+    'Exploratory collaboration',
+    'Aerial technology for community response is an area of exploration.',
+  ],
+  [
+    'EDACPOWER',
+    'Potential collaboration',
+    'Industrial automation and hardware are areas for possible collaboration. Rommel Sebastian advises TugonMesh in an individual capacity.',
+  ],
+];
+
 const areas = [
   [
     Siren,
@@ -228,6 +273,47 @@ export default function Home() {
               </article>
             ))}
           </div>
+        </section>
+        <section
+          id="leadership"
+          className={s.wrap}
+          aria-labelledby="team-title"
+        >
+          <div className={s.kicker}>People behind TugonMesh</div>
+          <h2 id="team-title">Leadership &amp; Technical Expertise</h2>
+          <div className={s.leads}>
+            {leadership.map(([photo, name, role, bio]) => (
+              <article key={name}>
+                <Image src={photo} alt="" width={160} height={160} />
+                <h3>{name}</h3>
+                <strong>{role}</strong>
+                <p>{bio}</p>
+              </article>
+            ))}
+          </div>
+          <div className={s.adviser}>
+            <h3>Rommel Sebastian</h3>
+            <strong>Technical Adviser</strong>
+            <p>Country Manager of EDACPOWER</p>
+          </div>
+        </section>
+        <section
+          id="ecosystem"
+          className={s.wrap}
+          aria-labelledby="ecosystem-title"
+        >
+          <div className={s.kicker}>Support and collaboration</div>
+          <h2 id="ecosystem-title">Technology &amp; Partnership Ecosystem</h2>
+          <dl className={s.directory}>
+            {ecosystem.map(([name, relationship, description]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>
+                  <strong>{relationship}</strong> {description}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
         <section className={s.contact} id="contact">
           <div className={s.wrap}>
