@@ -454,3 +454,131 @@
     letter-spacing: 0.05em;
   }
 }
+
+.leads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-block: 42px;
+}
+.leads img {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+}
+.home .leads h3 {
+  margin-bottom: 6px;
+}
+.leads strong,
+.adviser strong,
+.directory strong {
+  color: #007571;
+  font-size: 14px;
+}
+.leads p {
+  margin-top: 12px;
+}
+.adviser,
+.directory > div {
+  display: grid;
+  align-items: baseline;
+  gap: 24px;
+  grid-template-columns: 28% 24% 1fr;
+  padding-block: 23px;
+  border-top: 1px solid #cbdcdc;
+}
+.home .adviser h3 {
+  margin: 0;
+}
+.home section:has(.leads) {
+  background: #f5f8f8;
+  box-shadow: 0 0 0 100vmax #f5f8f8;
+  clip-path: inset(0 -100vmax);
+}
+.directory {
+  margin-top: 36px;
+}
+.directory dt {
+  font:
+    700 19px/1.4 'Manrope Variable',
+    sans-serif;
+}
+.directory dd {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+  color: #46606c;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .leads,
+  .adviser,
+  .directory > div,
+  .directory dd {
+    grid-template-columns: 1fr;
+  }
+  .adviser,
+  .directory > div,
+  .directory dd {
+    gap: 6px;
+    grid-column: auto;
+  }
+  .leads article {
+    padding-left: 140px;
+    position: relative;
+  }
+  .leads img {
+    width: 112px;
+    height: 112px;
+    position: absolute;
+    left: 0;
+  }
+  .home .leads h3 {
+    margin-top: 0;
+  }
+}
+@media (max-width: 540px) {
+  .leads article {
+    padding: 0;
+  }
+  .leads img {
+    position: static;
+    margin-bottom: 14px;
+  }
+}
+
+.fwdp {
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fwdp img {
+  width: 84px;
+  height: auto;
+}
+.hero .fwdp {
+  margin-top: 24px;
+}
+.community {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  align-items: center;
+  gap: 24px;
+  margin-top: 36px;
+}
+.community .fwdp img {
+  width: min(100%, 180px);
+}
+.home .community h3 {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .community {
+    grid-template-columns: 1fr;
+  }
+  .hero .fwdp {
+    margin: 16px 0 12px;
+  }
+}
