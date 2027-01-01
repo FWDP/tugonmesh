@@ -40,11 +40,6 @@ const leadership = [
 ];
 
 const ecosystem = [
-  [
-    'Filipino Web Development Peers (FWDP)',
-    'Community support',
-    'FWDP’s network of 17,000+ technology professionals supports software development for TugonMesh.',
-  ],
   ['CRYMTON', 'Technology focus', 'CCTV and electric vehicle solutions.'],
   [
     'Skywalker',
@@ -62,6 +57,21 @@ const ecosystem = [
     'Industrial automation and hardware are areas for possible collaboration. Rommel Sebastian advises TugonMesh in an individual capacity.',
   ],
 ];
+
+function FwdpLogo({ light = false }) {
+  return (
+    <a href="https://www.fwdp.org/" className={s.fwdp}>
+      {light && 'Powered by'}
+      <Image
+        src={light ? '/branding/fwdp-light.png' : '/branding/fwdp.png'}
+        alt="FWDP"
+        width={2751}
+        height={1208}
+        unoptimized
+      />
+    </a>
+  );
+}
 
 const areas = [
   [
@@ -173,6 +183,7 @@ export default function Home() {
               <small>
                 Interactive prototype · All data and actions are simulated
               </small>
+              <FwdpLogo light />
             </div>
             <div className={s.network}>
               <svg
@@ -304,6 +315,16 @@ export default function Home() {
         >
           <div className={s.kicker}>Support and collaboration</div>
           <h2 id="ecosystem-title">Technology &amp; Partnership Ecosystem</h2>
+          <div className={s.community}>
+            <FwdpLogo />
+            <div>
+              <h3>Filipino Web Development Peers (FWDP)</h3>
+              <p>
+                FWDP’s community of 17,000+ technology professionals supports
+                software development for TugonMesh.
+              </p>
+            </div>
+          </div>
           <dl className={s.directory}>
             {ecosystem.map(([name, relationship, description]) => (
               <div key={name}>
@@ -348,6 +369,7 @@ export default function Home() {
         <Link href="/about">About TugonMesh</Link>
         <Link href="/citizen">Citizen Portal</Link>
         <Link href="/demo">Command center</Link>
+        <FwdpLogo />
       </footer>
     </div>
   );

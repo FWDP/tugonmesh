@@ -548,3 +548,37 @@
     margin-bottom: 14px;
   }
 }
+
+.fwdp {
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 500;
+}
+.fwdp img {
+  width: 84px;
+  height: auto;
+}
+.hero .fwdp {
+  margin-top: 24px;
+}
+.community {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  align-items: center;
+  gap: 24px;
+  margin-top: 36px;
+}
+.community .fwdp img {
+  width: min(100%, 180px);
+}
+.home .community h3 {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .community {
+    grid-template-columns: 1fr;
+  }
+  .hero .fwdp {
+    margin: 16px 0 12px;
+  }
+}
