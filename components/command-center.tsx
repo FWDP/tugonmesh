@@ -213,7 +213,7 @@ export function CommandCenter() {
       )}
       <aside className={'sidebar ' + (mobile ? 'mobile-open' : '')}>
         <div className="side-brand">
-          <Brand />
+          <Brand dark />
           <button
             className="icon-button collapse-button"
             onClick={() => setCollapsed(!collapsed)}
