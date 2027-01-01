@@ -6,7 +6,7 @@ test('guided flood workflow resumes and shares results across modules, reloads, 
   await page.goto('/');
   await expect(
     page.getByRole('heading', {
-      name: 'Building the intelligence layer for resilient communities.',
+      name: 'One platform. Safer, smarter communities.',
     }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Explore Guided Scenario' }).click();

@@ -758,3 +758,11 @@ tbody tr:hover {
   object-fit: cover;
   object-position: center 25%;
 }
+
+body { --font: 'Inter Variable', sans-serif; }
+h1,h2,h3,h4 { font-family:'Manrope Variable', sans-serif; }
+.brand:has(.wordmark) {background:white; border-radius:6px; flex:none;}
+.brand img.wordmark {width:144px;height:auto;}
+.brand img.monogram, .collapsed .side-brand img.wordmark { display:none; }
+.collapsed .side-brand img.monogram { display:block;width:36px;height:auto; }
+@media(max-width:600px){.brand img.wordmark{width:118px}}

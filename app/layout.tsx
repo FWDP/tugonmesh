@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/manrope';
 import type { Metadata } from 'next';
 import { DemoProvider } from '@/components/state';
 import './globals.css';
@@ -6,13 +8,13 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'TugonMesh — Connected intelligence. Coordinated response.',
+    default: 'TugonMesh — One platform. Safer, smarter communities.',
     template: '%s | TugonMesh',
   },
   description:
     'An interactive prototype for coordinated disaster response in Philippine communities.',
   robots: { index: false, follow: false },
-  icons: '/mesh.svg',
+  icons: '/branding/icon.png',
 };
 
 export default function RootLayout({
