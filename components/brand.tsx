@@ -5,10 +5,22 @@ import { ArrowUpRight } from 'lucide-react';
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="TugonMesh home">
-      <Image src="/mesh.svg" alt="" width={34} height={34} />
-      <span>
-        Tugon<span className="brand-accent">Mesh</span>
-      </span>
+      <Image
+        className="wordmark"
+        src="/branding/logo.png"
+        alt=""
+        width={180}
+        height={60}
+        unoptimized
+      />
+      <Image
+        className="monogram"
+        src="/branding/icon.png"
+        alt=""
+        width={38}
+        height={38}
+        unoptimized
+      />
     </Link>
   );
 }
@@ -42,7 +54,7 @@ export function PublicFooter() {
       <div className="public-wrap">
         <Brand />
         <a href="https://www.fwdp.org" target="_blank" rel="noreferrer">
-          Supported by the FWDP builder ecosystem <ArrowUpRight size={14} />
+          Powered by FWDP. <ArrowUpRight size={14} />
         </a>
         <Prototype />
       </div>

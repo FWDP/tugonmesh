@@ -1,176 +1,268 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRight,
   ArrowUpRight,
-  Camera,
-  CloudRain,
-  Network,
-  Navigation,
-  Play,
+  Cctv,
+  CirclePlay,
+  Drone,
+  Waves,
+  MapPin,
+  Truck,
+  Siren,
+  CloudSun,
   RadioTower,
-  ShieldCheck,
-  Workflow,
+  Monitor,
+  Menu,
 } from 'lucide-react';
-import { Prototype, PublicFooter, PublicNav } from '@/components/brand';
-import { AboutContent } from './about/content';
+import { Brand } from '@/components/brand';
+import s from './home.module.css';
 
-const capabilities = [
-  {
-    icon: Camera,
-    title: 'Ground intelligence',
-    text: 'Review environmental alerts from existing camera networks with human verification and low-bandwidth edge processing.',
-  },
-  {
-    icon: Navigation,
-    title: 'Aerial intelligence',
-    text: 'Request operator-approved aerial assessments and review observations alongside incident records.',
-  },
-  {
-    icon: CloudRain,
-    title: 'IoT & environmental sensing',
-    text: 'Compare rainfall, soil moisture, water level, and weather observations to identify conditions worth verifying.',
-  },
-  {
-    icon: Network,
-    title: 'Multi-LGU coordination',
-    text: 'Share incident details across local government scopes, assign responders, and publish verified advisories.',
-  },
+const areas = [
+  [
+    Siren,
+    'Disaster Response',
+    'Verify a flood alert, assign a local team and publish a road advisory.',
+    '/demo?guide=1',
+  ],
+  [
+    CloudSun,
+    'Environmental Monitoring',
+    'Set station thresholds and review changes in rainfall and water levels.',
+    '/demo?view=weather',
+  ],
+  [
+    MapPin,
+    'Smart Tourism',
+    'Help visitors plan safer routes around closed roads and affected destinations.',
+    null,
+  ],
+  [
+    Drone,
+    'Aerial Technology',
+    'Approve a simulated flight request and attach an observation to the incident.',
+    '/demo?view=aero',
+  ],
+  [
+    Truck,
+    'Emergency Logistics',
+    'Match relief supplies and available vehicles to communities requesting aid.',
+    null,
+  ],
+] as const;
+const stages = [
+  ['Detect', 'A roadside camera flags standing water in Bay, Laguna.'],
+  ['Verify', 'An operator checks the evidence and confirms the alert.'],
+  ['Assess', 'A human approves an aerial assessment of the road.'],
+  [
+    'Coordinate',
+    'A dispatcher assigns the Bay team and updates provincial command.',
+  ],
+  [
+    'Respond',
+    'Residents receive an advisory. Field confirmation closes the incident.',
+  ],
 ];
-
+function Navigation() {
+  return (
+    <nav aria-label="Main navigation">
+      <a href="#platform">Solutions</a>
+      <a href="#workflow">How it works</a>
+      <a href="#roadmap">Technology</a>
+      <Link href="/about">About</Link>
+      <a href="#contact">Contact</a>
+    </nav>
+  );
+}
 export default function Home() {
   return (
-    <>
-      <PublicNav />
+    <div className={s.home}>
+      <header>
+        <div className={s.wrap}>
+          <Brand />
+          <Navigation />
+          <Link href="/demo" className={s.button}>
+            Launch Demo <ArrowUpRight size={17} />
+          </Link>
+          <details>
+            <summary aria-label="Navigation menu">
+              <Menu />
+            </summary>
+            <Navigation />
+          </details>
+        </div>
+      </header>
       <main>
-        <section className="hero">
-          <div className="hero-grid public-wrap">
-            <div className="hero-copy">
-              <Prototype />
+        <section className={s.hero}>
+          <Image
+            alt=""
+            src="/laguna-illustration.webp"
+            fill
+            priority
+            sizes="100vw"
+            unoptimized
+          />
+          <div className={s.wrap}>
+            <div className={s.copy}>
+              <div className={s.kicker}>
+                Civic technology for the Philippines
+              </div>
               <h1>
-                Building the intelligence layer for{' '}
-                <em>resilient communities.</em>
+                One platform. <br />
+                Safer, smarter <br />
+                <em>communities.</em>
               </h1>
               <p>
-                A modular, AI-powered interoperability platform for disaster
-                resilience and public safety. Coordinate ground, air, and
-                community response across the systems you already use.
+                TugonMesh brings local governments, responders and residents
+                together to spot risks, verify incidents and coordinate a
+                response.
               </p>
-              <div className="hero-actions">
-                <Link className="button primary" href="/demo">
+              <div className={s.actions}>
+                <Link className={s.button} href="/demo">
                   Launch Interactive Demo <ArrowRight size={18} />
                 </Link>
-                <Link className="button hero-secondary" href="/demo?guide=1">
-                  <Play size={16} /> Explore Guided Scenario
+                <Link href="/demo?guide=1">
+                  <CirclePlay size={20} /> Explore Guided Scenario
                 </Link>
               </div>
+              <small>
+                Interactive prototype · All data and actions are simulated
+              </small>
             </div>
-            <figure className="product-preview">
-              <figcaption>
-                <span>TugonMesh / Operations overview</span>
-                <span>Laguna · simulated</span>
-              </figcaption>
-              <Link href="/demo" aria-label="Open the TugonMesh command center">
-                <Image
-                  src="/operations-preview.webp"
-                  alt="TugonMesh operations workspace showing the Laguna map, verification queue and incident worklist"
-                  width={1440}
-                  height={900}
-                  priority
-                  unoptimized
-                />
-              </Link>
-            </figure>
+            <div className={s.network}>
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M24 49 L69 19 L76 71 Z" />
+              </svg>
+              {(
+                [
+                  [Drone, 'Aerial assessment', 'aero'],
+                  [Cctv, 'Road camera', 'cctv'],
+                  [Waves, 'Water level', 'weather'],
+                ] as const
+              ).map(([Icon, label, id]) => (
+                <Link key={id} href={'/demo?view=' + id}>
+                  <Icon size={22} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+            <div className={s.place}>
+              <MapPin size={15} /> Laguna, Philippines · Illustrative view
+            </div>
           </div>
         </section>
-        <div className="ecosystem-strip">
-          <div className="public-wrap">
-            <span>
-              <ShieldCheck size={18} /> Privacy-first workflows
-            </span>
-            <span>
-              <Workflow size={18} /> Hardware-agnostic architecture
-            </span>
-            <a href="https://www.fwdp.org" target="_blank" rel="noreferrer">
-              Supported by the FWDP builder ecosystem <ArrowUpRight size={15} />
-            </a>
-          </div>
-        </div>
-        <section id="platform" className="public-wrap public-section">
-          <div className="section-intro">
-            <p className="eyebrow">
-              Connected intelligence. Coordinated response.
-            </p>
-            <h2>From detection to coordinated response</h2>
-            <p>
-              TugonMesh brings signals, people, and decisions into a shared
-              workflow that complements existing command centers. Flood
-              monitoring and response for Philippine LGUs is the first use case.
-            </p>
-          </div>
-          <div className="platform-rows">
-            {capabilities.map(({ icon: Icon, title, text }) => (
-              <article className="cap-card" key={title}>
-                <div className="cap-icon">
-                  <Icon size={21} />
-                </div>
+        <section id="platform" className={s.wrap}>
+          <div className={s.kicker}>Solution areas</div>
+          <h2>One shared view of community needs</h2>
+          <div className={s.grid}>
+            {areas.map(([Icon, title, description, url]) => (
+              <article key={title}>
+                <Icon />
                 <h3>{title}</h3>
-                <p>{text}</p>
+                <p>{description}</p>
+                {url ? (
+                  <Link href={url}>
+                    Try simulation <ArrowUpRight size={16} />
+                  </Link>
+                ) : (
+                  <small>Planned concept</small>
+                )}
               </article>
             ))}
           </div>
-          <div className="architecture">
-            <span>
-              <RadioTower size={17} /> Existing infrastructure
-            </span>
-            <ArrowRight size={18} />
-            <span>
-              <Workflow size={17} /> Verify and coordinate in TugonMesh
-            </span>
-            <ArrowRight size={18} />
-            <span>
-              <Network size={17} /> LGUs, responders and citizens
-            </span>
+        </section>
+        <section id="workflow" className={s.dark}>
+          <div className={s.wrap}>
+            <div className={s.kicker}>How it works</div>
+            <h2>Follow a simulated flood response</h2>
+            <ol className={s.grid}>
+              {stages.map(([title, body], i) => (
+                <li key={title}>
+                  <b>0{i + 1}</b>
+                  {i < 4 && <ArrowRight />}
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+            <Link className={s.button} href="/demo?guide=1">
+              Start the guided scenario <ArrowRight size={18} />
+            </Link>
           </div>
         </section>
-        <section id="roadmap" className="public-wrap public-section">
-          <div className="section-intro">
-            <p className="eyebrow">Proposed roadmap</p>
-            <h2>From local response to institutional interoperability</h2>
-            <p>
-              The Laguna flood demo shows how agencies could share verified
-              incident summaries while keeping their own systems. Future
-              adoption would depend on each institution’s data access, operating
-              procedures, and agreements.
-            </p>
-          </div>
-          <div className="roadmap-rows">
-            <article className="cap-card">
-              <h3>National and metropolitan coordination</h3>
-              <p>
-                Explore cross-jurisdiction incident visibility for national
-                disaster management agencies and metropolitan authorities.
-              </p>
-            </article>
-            <article className="cap-card">
-              <h3>Emergency and humanitarian response</h3>
-              <p>
-                Explore shared advisories, handoffs, and situational updates for
-                emergency services and humanitarian organizations.
-              </p>
-            </article>
-            <article className="cap-card">
-              <h3>Private infrastructure operations</h3>
-              <p>
-                Explore authorized sharing of infrastructure status and
-                disruptions with operators and public responders.
-              </p>
-            </article>
+        <section id="roadmap" className={s.wrap}>
+          <div className={s.kicker}>Technology architecture</div>
+          <h2>How the network could connect</h2>
+          <p>
+            The prototype runs in your browser with fictional records. Live
+            hardware and cloud integrations are planned.
+          </p>
+          <div className={s.flow}>
+            {(
+              [
+                [
+                  Cctv,
+                  'Sensors, CCTV and drones',
+                  'Stations could report conditions alongside camera alerts and approved aerial observations.',
+                ],
+                [
+                  RadioTower,
+                  'Local gateways',
+                  'Gateways could standardize and forward observations from different devices.',
+                ],
+                [
+                  Monitor,
+                  'Cloud dashboard',
+                  'Operators could review evidence, coordinate teams and share verified updates.',
+                ],
+              ] as const
+            ).map(([Icon, title, body]) => (
+              <article key={title}>
+                <Icon />
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
           </div>
         </section>
-        <AboutContent />
+        <section className={s.contact} id="contact">
+          <div className={s.wrap}>
+            <div>
+              <div className={s.kicker}>Powered by FWDP.</div>
+              <h2>17,000+ members</h2>
+              <p>
+                TugonMesh is part of the FWDP technology community, where
+                Filipino developers share skills and build tools for local
+                needs.
+              </p>
+            </div>
+            <div>
+              <h2>Explore a partnership</h2>
+              <p>
+                For pilot discussions, technical collaboration or grant
+                inquiries, reach out through FWDP with your organization,
+                location and proposed use case.
+              </p>
+              <a
+                className={s.button}
+                href="mailto:filipinowebdevelopmentpeers@gmail.com?subject=TugonMesh%20partnership%20inquiry"
+              >
+                Email FWDP <ArrowUpRight size={18} />
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
-      <PublicFooter />
-    </>
+      <footer className={s.wrap}>
+        <Brand />
+        <Link href="/about">About TugonMesh</Link>
+        <Link href="/citizen">Citizen Portal</Link>
+        <Link href="/demo">Command center</Link>
+      </footer>
+    </div>
   );
 }

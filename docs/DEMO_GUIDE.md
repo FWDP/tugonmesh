@@ -19,3 +19,7 @@ Start on the landing page and choose **Explore Guided Scenario**. For a fresh pr
 2. Overview with KPI cards, operations map, and human verification queue.
 3. TugonMesh Aero with the completed assessment and illustrative observation.
 4. Flood incident audit timeline after resolution, paired with the advisory on a mobile Citizen Portal viewport.
+
+## Civic homepage
+
+At `/`, Launch Interactive Demo opens the command center. Explore Guided Scenario starts the flood walkthrough. The Laguna illustration links to simulated aerial, camera and weather views. Tourism, relief logistics and hardware connections are concepts. The contact section directs inquiries to FWDP. Use the original files under `public/branding/` for the wordmark and icon.
