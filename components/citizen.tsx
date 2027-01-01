@@ -42,7 +42,7 @@ export function Citizen() {
     <div className="citizen">
       <header className="public-nav">
         <div className="public-wrap nav-inner">
-          <Brand />
+          <Brand dark />
           <div className="button-row">
             <Link className="button ghost small" href="/demo">
               <ArrowLeft size={16} /> Command center

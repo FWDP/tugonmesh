@@ -29,3 +29,5 @@ At `/`, Launch Interactive Demo opens the command center. Explore Guided Scenari
 The homepage lists three leads and a separate individual adviser at `/#leadership`. The adviser entry uses the supplied titles pending an approved biography and photo. The text directory at `/#ecosystem` distinguishes community support, technology focus and potential collaborations.
 
 The hero, community profile and footer link to FWDP using the supplied transparent White n Gray and Pink n Blue logo variants.
+
+Dark headers apply the TugonMesh dark palette to the original transparent assets. The homepage keeps the original colors. Shared links use the 1200 × 630 TugonMesh card at /branding/tugonmesh-social.png on the preview host or the production domain.
